@@ -37,7 +37,7 @@ function formulario(archivo, campos = {}) {
   return form;
 }
 
-export const ESTADOS_ACTIVOS = ['pendiente', 'procesando'];
+const ESTADOS_ACTIVOS = ['pendiente', 'procesando'];
 export const estaActiva = (importacion) => ESTADOS_ACTIVOS.includes(importacion?.estado);
 
 export const api = {
@@ -51,9 +51,12 @@ export const api = {
     importar: (archivo, tipo, destino = {}) =>
       request('/importaciones', { method: 'POST', form: formulario(archivo, { tipo, ...destino }) }),
     reintentar: (id) => request(`/importaciones/${id}/reintentar`, { method: 'POST' }),
+    cancelar: (id) => request(`/importaciones/${id}/cancelar`, { method: 'POST' }),
+    eliminar: (id) => request(`/importaciones/${id}`, { method: 'DELETE' }),
+    limpiarHistorial: () => request('/importaciones/limpiar', { method: 'POST' }),
   },
   listas: {
-    listar: (tipo = 'ingredientes') => request('/listas', { params: { tipo } }),
+    listar: (tipo) => request('/listas', { params: { tipo } }), // sin tipo: todas
     crear: (datos) => request('/listas', { method: 'POST', body: datos }),
     actualizar: (id, datos) => request(`/listas/${id}`, { method: 'PATCH', body: datos }),
     eliminar: (id) => request(`/listas/${id}`, { method: 'DELETE' }),
@@ -62,8 +65,21 @@ export const api = {
     /** { lista_id, q, pagina, por_pagina } -> { total, pagina, por_pagina, items } */
     listar: (params) => request('/ingredientes', { params }),
     nutrientes: () => request('/ingredientes/nutrientes'),
+    obtener: (id) => request(`/ingredientes/${id}`),
+    crear: (datos) => request('/ingredientes', { method: 'POST', body: datos }),
+    actualizar: (id, datos) => request(`/ingredientes/${id}`, { method: 'PUT', body: datos }),
+    eliminar: (id) => request(`/ingredientes/${id}`, { method: 'DELETE' }),
+    eliminarVarios: (ids) => request('/ingredientes/eliminar', { method: 'POST', body: { ids } }),
   },
-  recetas: { listar: (q) => request('/recetas', { params: { q } }) },
+  recetas: {
+    /** Sin "pagina": arreglo con todas. Con { lista_id, q, pagina, por_pagina }: { total, items } */
+    listar: (params = {}) => request('/recetas', { params }),
+    obtener: (id) => request(`/recetas/${id}`),
+    crear: (datos) => request('/recetas', { method: 'POST', body: datos }),
+    actualizar: (id, datos) => request(`/recetas/${id}`, { method: 'PUT', body: datos }),
+    eliminar: (id) => request(`/recetas/${id}`, { method: 'DELETE' }),
+    eliminarVarios: (ids) => request('/recetas/eliminar', { method: 'POST', body: { ids } }),
+  },
   menus: {
     listar: () => request('/menus'),
     obtener: (id) => request(`/menus/${id}`),

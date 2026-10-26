@@ -50,6 +50,20 @@ export default function MenuSemanal() {
     setMenu({ id: m.id, nombre: m.nombre, dias: m.dias, asignaciones: {} });
   }
 
+  async function eliminarMenu() {
+    if (!window.confirm(`¿Eliminar el menú “${menu.nombre}”? Esta acción no se puede deshacer.`)) return;
+    try {
+      await api.menus.eliminar(menu.id);
+      const restantes = menus.filter((m) => m.id !== menu.id);
+      setMenus(restantes);
+      setMensaje({ texto: `Menú “${menu.nombre}” eliminado.` });
+      if (restantes.length) await abrir(restantes[0].id);
+      else setMenu(null);
+    } catch (e) {
+      setMensaje({ error: true, texto: e.message });
+    }
+  }
+
   async function guardar() {
     try {
       await api.menus.actualizar(menu.id, {
@@ -58,6 +72,7 @@ export default function MenuSemanal() {
         items: aItems(menu.asignaciones, menu.dias),
       });
       setCambios(false);
+      setMenus((prev) => prev.map((m) => (m.id === menu.id ? { ...m, nombre: menu.nombre, dias: menu.dias } : m)));
       setMensaje({ texto: 'Menú guardado.' });
     } catch (e) {
       setMensaje({ error: true, texto: e.message, detalle: e.details });
@@ -102,7 +117,7 @@ export default function MenuSemanal() {
       <section>
         <h1>Simular menú semanal</h1>
         <Mensaje mensaje={mensaje} />
-        <div className="empty">Primero carga recetas desde “Cargar Excel” para armar el menú.</div>
+        <div className="empty">Primero carga recetas desde “Cargar datos” para armar el menú.</div>
       </section>
     );
   }
@@ -123,7 +138,9 @@ export default function MenuSemanal() {
           </select>
         </label>
         <button className="btn" onClick={crear}>Nuevo menú</button>
+        {menu && <button className="btn danger" onClick={eliminarMenu}>Eliminar menú</button>}
       </div>
+      <Mensaje mensaje={mensaje} />
 
       {!menu ? (
         <div className="empty">Crea un menú para empezar.</div>
@@ -147,7 +164,6 @@ export default function MenuSemanal() {
               {cambios ? 'Guardar menú' : 'Guardado'}
             </button>
           </div>
-          <Mensaje mensaje={mensaje} />
 
           <div className="scroll">
             <div className="week" style={{ '--days': menu.dias }}>
@@ -164,7 +180,7 @@ export default function MenuSemanal() {
                         onChange={(e) => asignar(i, t.id, e.target.value)}
                       >
                         <option value="">—</option>
-                        {recetas.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+                        {recetas.map((r) => <option key={r.id} value={r.id}>{r.nombre}{r.lista_nombre ? ` · ${r.lista_nombre}` : ''}</option>)}
                       </select>
                     </div>
                   ))}

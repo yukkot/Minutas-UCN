@@ -11,8 +11,9 @@ export function formatos(req, res) {
   res.json(service.formatos());
 }
 
-export function previsualizar(req, res) {
-  res.json(service.previsualizar(archivoRequerido(req).buffer, req.body.tipo));
+export async function previsualizar(req, res) {
+  const archivo = archivoRequerido(req);
+  res.json(await service.previsualizar(archivo.buffer, req.body.tipo, archivo.originalname));
 }
 
 /** 202 Accepted: el archivo quedó en cola; consultar GET /:id para ver el avance. */
@@ -32,6 +33,7 @@ export async function importar(req, res) {
 export async function listar(req, res) {
   res.json(await service.listar({
     listaId: aId(req.query.lista_id, 'lista_id', { opcional: true }),
+    tipo: aTexto(req.query.tipo),
     limite: req.query.limite,
   }));
 }
@@ -42,4 +44,17 @@ export async function obtener(req, res) {
 
 export async function reintentar(req, res) {
   res.status(202).json(await service.reintentar(aId(req.params.id)));
+}
+
+export async function cancelar(req, res) {
+  res.json(await service.cancelar(aId(req.params.id)));
+}
+
+export async function eliminar(req, res) {
+  await service.eliminar(aId(req.params.id));
+  res.status(204).end();
+}
+
+export async function limpiarHistorial(req, res) {
+  res.json(await service.limpiarHistorial());
 }

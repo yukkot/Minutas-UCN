@@ -10,7 +10,7 @@ import os from 'node:os';
 import { query } from '../db/pool.js';
 import { env } from '../config/env.js';
 import { HttpError } from '../utils/HttpError.js';
-import { procesarImportacion } from '../services/importaciones.procesador.js';
+import { procesarImportacion, ImportacionCancelada } from '../services/importaciones.procesador.js';
 
 const { intervaloMs, maxIntentos, timeoutMin } = env.worker;
 const ID_WORKER = `${os.hostname()}:${process.pid}`;
@@ -24,11 +24,13 @@ let cicloActual = null;
 async function tomarTrabajo() {
   const { rows: [trabajo] } = await query(
     `UPDATE importaciones SET estado = 'procesando', intentos = intentos + 1,
-            iniciado_en = now(), latido_en = now(), procesadas = 0
+            iniciado_en = now(), latido_en = now(), procesadas = 0,
+            fase = NULL, paginas_leidas = NULL
      WHERE id = (
        SELECT i.id FROM importaciones i
        WHERE (i.estado = 'pendiente'
-              OR (i.estado = 'procesando' AND i.latido_en < now() - $1 * interval '1 minute' AND i.intentos < $2))
+              OR (i.estado = 'procesando' AND i.latido_en < now() - $1 * interval '1 minute' AND i.intentos < $2
+                  AND NOT i.cancelacion_solicitada))
          -- Orden por destino: no se toma un trabajo si hay uno anterior del mismo tipo y lista
          -- aún sin terminar. Así el último Excel subido es siempre el que queda.
          AND NOT EXISTS (
@@ -47,13 +49,20 @@ async function tomarTrabajo() {
   return trabajo ?? null;
 }
 
-/** Trabajos abandonados que ya agotaron sus intentos pasan a fallida. */
+/**
+ * Trabajos abandonados (sin latido): si ya agotaron sus intentos pasan a fallida;
+ * si el usuario había pedido cancelarlos, pasan a cancelada.
+ */
 async function cerrarAbandonados() {
   await query(
     `UPDATE importaciones
-     SET estado = 'fallida', finalizado_en = now(),
-         error = 'El procesamiento se interrumpió demasiadas veces (posible archivo demasiado grande o worker caído)'
-     WHERE estado = 'procesando' AND latido_en < now() - $1 * interval '1 minute' AND intentos >= $2`,
+     SET estado = CASE WHEN cancelacion_solicitada THEN 'cancelada' ELSE 'fallida' END,
+         archivo = CASE WHEN cancelacion_solicitada THEN NULL ELSE archivo END,
+         fase = NULL, finalizado_en = now(),
+         error = CASE WHEN cancelacion_solicitada THEN 'Cancelada por el usuario'
+                 ELSE 'El procesamiento se interrumpió demasiadas veces (posible archivo demasiado grande o worker caído)' END
+     WHERE estado = 'procesando' AND latido_en < now() - $1 * interval '1 minute'
+       AND (intentos >= $2 OR cancelacion_solicitada)`,
     [timeoutMin, maxIntentos],
   );
 }
@@ -70,13 +79,24 @@ async function ejecutar(trabajo) {
     const { guardadas, eliminadas } = await procesarImportacion(trabajo);
     log(`importación #${trabajo.id} completada: ${guardadas} guardadas, ${eliminadas} eliminadas (${Date.now() - inicio} ms)`);
   } catch (err) {
+    if (err instanceof ImportacionCancelada) {
+      // La transacción ya se deshizo: la lista quedó como estaba
+      await query(
+        `UPDATE importaciones SET estado = 'cancelada', fase = NULL, archivo = NULL,
+                error = 'Cancelada por el usuario', finalizado_en = now()
+         WHERE id = $1`,
+        [trabajo.id],
+      );
+      log(`importación #${trabajo.id} cancelada por el usuario (${Date.now() - inicio} ms)`);
+      return;
+    }
     // HttpError = problema del archivo o de los datos: reintentar no sirve.
     // Otro error (BD caída, etc.): se reintenta hasta maxIntentos.
     const esDelArchivo = err instanceof HttpError;
     const reintentar = !esDelArchivo && trabajo.intentos < maxIntentos;
     await query(
       `UPDATE importaciones
-       SET estado = $2, error = $3, error_detalle = $4,
+       SET estado = $2, error = $3, error_detalle = $4, fase = NULL,
            finalizado_en = CASE WHEN $2 = 'fallida' THEN now() END
        WHERE id = $1`,
       [trabajo.id, reintentar ? 'pendiente' : 'fallida', err.message,

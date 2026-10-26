@@ -119,6 +119,53 @@ fieldset.destino legend { font-weight: 600; padding: 0 0.35rem; }
 .modo input { margin-top: 0.3rem; }
 .seg label.disabled { opacity: 0.45; cursor: not-allowed; }
 
-.lista-info { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .pager span { color: var(--muted); }
 .acciones { display: flex; gap: 0.4rem; flex-wrap: nowrap; }  
+/* --- recetas desde PDF --- */
+.badge-cancelada { background: var(--soft); color: var(--muted); text-decoration: line-through; }
+.barra.indeterminada > div { width: 30%; animation: barra-ida-vuelta 1.4s ease-in-out infinite; }
+@keyframes barra-ida-vuelta { 0% { margin-left: 0; } 50% { margin-left: 70%; } 100% { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .barra.indeterminada > div { animation: none; width: 100%; opacity: 0.4; } }
+.seccion { justify-content: space-between; align-items: center; margin: 2rem 0 0.75rem; }
+.seccion h2 { margin: 0; }
+.seccion > .row { flex-wrap: nowrap; }
+.seccion .search { width: 320px; }
+@media (max-width: 720px) {
+  .seccion > .row { flex-wrap: wrap; width: 100%; }
+  .seccion .search { width: 100%; }
+}
+tr.fila-abierta td { background: var(--soft); }
+/* max-width: 0 evita que la tabla interna ensanche la externa; la interna tiene su propio scroll */
+tr.detalle-receta > td { background: var(--bg); padding: 0.75rem 1rem 1rem; white-space: normal; max-width: 0; }
+tr.detalle-receta .scroll { background: var(--surface); }
+
+/* --- CRUD: modal, formularios, selección --- */
+.modal { border: 1px solid var(--line); border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); overflow: auto;
+  width: min(720px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); }
+.modal-ancho { width: min(1100px, calc(100vw - 2rem)); }
+.modal::backdrop { background: rgba(0, 0, 0, 0.45); }
+.modal-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.modal-cabecera h2 { margin: 0; font-size: 1.15rem; }
+.modal-cuerpo { padding: 1rem 1.25rem 1.25rem; }
+.formulario h3 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+.grid-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem 1rem; }
+.grid-campos .campo-ancho { grid-column: span 2; }
+.grid-nutrientes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.6rem 1rem; }
+.grid-campos .campo, .grid-nutrientes .campo { max-width: none; font-size: 0.9rem; }
+.formulario input:not([type=checkbox]), .formulario select { width: 100%; }
+input[type='number'] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.7rem; }
+.campo-unidad { flex-wrap: nowrap; gap: 0.4rem; }
+.formulario input.unidad { width: 5.5rem; flex: none; }
+.formulario input.numero { width: 7rem; }
+.formulario input.producto { min-width: 16rem; }
+.tabla-edicion td { padding: 0.3rem 0.4rem; }
+.tabla-edicion input { padding: 0.35rem 0.5rem; }
+.obligatorio { color: var(--warn); }
+.lista-errores { margin: 0.4rem 0 0; padding-left: 1.2rem; font-weight: 400; }
+.acciones-form { justify-content: flex-end; }
+.col-check { width: 2.25rem; text-align: center; }
+.col-acciones { width: 1%; }
+.barra-seleccion { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; padding: 0.6rem 0.9rem;
+  margin-bottom: 0.75rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--soft); }
+@media (max-width: 720px) { .grid-campos .campo-ancho { grid-column: auto; } }

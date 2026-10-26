@@ -54,11 +54,79 @@ POST {{api}}/importaciones/1/reintentar
 ### Definición de los formatos
 GET {{api}}/importaciones/formatos
 
+### Importar el PDF de recetas a una lista nueva
+POST {{api}}/importaciones
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="tipo"
+
+recetas_pdf
+--limite
+Content-Disposition: form-data; name="lista_nombre"
+
+Recetas de ejemplo
+--limite
+Content-Disposition: form-data; name="archivo"; filename="recetas.pdf"
+Content-Type: application/pdf
+
+< ../docs/ejemplos/recetas.pdf
+--limite--
+
+### Cancelar una importación pendiente o en proceso
+POST {{api}}/importaciones/1/cancelar
+
+### Recetas paginadas de una lista (busca también por ingrediente)
+GET {{api}}/recetas?lista_id=1&q=cebolla&pagina=1&por_pagina=50
+
+### Receta con sus ingredientes
+GET {{api}}/recetas/1
+
 ### ---------------------------------------------------------------- Inventario
 GET {{api}}/ingredientes?lista_id=1&q=aceite&pagina=1&por_pagina=50
 
 ### Recetas
 GET {{api}}/recetas
+
+### Crear un alimento a mano (mismas reglas que el Excel)
+POST {{api}}/ingredientes
+Content-Type: application/json
+
+{ "lista_id": 1, "codigo": 9001, "nombre": "Quinoa cocida", "fuente": "MANUAL", "porcion_g": 100,
+  "nutrientes": { "energia": 120, "proteinas": 4.4, "hidratos_carbono": 21.3, "lipidos": 1.9 } }
+
+### Editar un alimento (reemplaza todos sus datos)
+PUT {{api}}/ingredientes/1
+Content-Type: application/json
+
+{ "codigo": 9001, "nombre": "Quinoa cocida", "fuente": "MANUAL", "porcion_g": 100,
+  "nutrientes": { "energia": 121, "proteinas": 4.4, "hidratos_carbono": 21.3, "lipidos": 1.9 } }
+
+### Eliminar varios alimentos
+POST {{api}}/ingredientes/eliminar
+Content-Type: application/json
+
+{ "ids": [1, 2, 3] }
+
+### Crear una receta a mano
+POST {{api}}/recetas
+Content-Type: application/json
+
+{ "lista_id": null, "nombre": "Ensalada surtida", "tipo": "almuerzo",
+  "ingredientes": [ { "producto_nombre": "Lechuga", "cantidad": 0.05, "unidad": "KG" },
+                    { "producto_nombre": "Tomate", "cantidad": 0.08, "unidad": "KG" } ] }
+
+### Eliminar varias recetas
+POST {{api}}/recetas/eliminar
+Content-Type: application/json
+
+{ "ids": [1, 2] }
+
+### Eliminar un menú
+DELETE {{api}}/menus/1
+
+### Limpiar historial de importaciones (los datos importados se conservan)
+POST {{api}}/importaciones/limpiar
 
 ### ---------------------------------------------------------------- Menús
 POST {{api}}/menus

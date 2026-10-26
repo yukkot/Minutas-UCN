@@ -52,7 +52,7 @@ services:
     environment:
       <<: *backend-env
       PORT: 3000
-      MAX_UPLOAD_MB: 10
+      MAX_UPLOAD_MB: 50          # los PDF de recetas pueden ser grandes
       EJECUTAR_WORKER: "false"     # el procesamiento lo hace el servicio "worker"
     # Sin "ports": el backend solo es accesible dentro de Docker (a través de Nginx).
     expose:

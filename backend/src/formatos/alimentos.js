@@ -10,7 +10,7 @@
 // Para hacer obligatorio (u opcional) un campo basta con cambiar "obligatorio".
 // Si se cambia la obligatoriedad de un nutriente, actualizar también el CHECK
 // "ingredientes_nutrientes_basicos" con una migración nueva.
-import { leerFormato, describirFormato } from './motor.js';
+import { leerFormato } from './motor.js';
 
 const nutriente = (n, clave, etiqueta, encabezado, unidad, obligatorio = false) => ({
   n, clave, etiqueta, encabezado, unidad, obligatorio, tipo: 'numero', min: 0, grupo: 'nutrientes',
@@ -83,5 +83,3 @@ export const NUTRIENTES = FORMATO_ALIMENTOS.columnas
  *   filas: [{ codigo, fuente, nombre, porcion_g, nutrientes: { energia, proteinas, ... } }]
  */
 export const leerAlimentos = (buffer) => leerFormato(buffer, FORMATO_ALIMENTOS);
-
-export const describirAlimentos = () => describirFormato(FORMATO_ALIMENTOS);

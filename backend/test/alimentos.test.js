@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 import { leerAlimentos } from '../src/formatos/alimentos.js';
 
@@ -13,6 +14,10 @@ const ENCABEZADOS = ['CODIGO', 'Tabla comp', null, 'Cantidad gramos', 'Calorias'
   'Vit B12 mg', 'Folatos mcg', 'Sodio mg', 'Potasio mg', 'Calcio mg', 'Fosforo mg', 'Magnesio mg', 'Hierro mg',
   'Zinc    mg', 'Cobre mg', 'Selenio mcg'];
 const NUMERACION = Array.from({ length: 40 }, (_, i) => i + 1);
+
+// El Excel de ejemplo no se sube al repositorio: si no está, esa prueba se omite (el resto usa datos en memoria)
+const EJEMPLO = new URL('../../docs/ejemplos/ingredientes.xlsx', import.meta.url);
+const SIN_EJEMPLO = existsSync(EJEMPLO) ? false : 'falta docs/ejemplos/ingredientes.xlsx (no se sube al repositorio)';
 
 /** Fila de alimento con todo en 0 salvo lo indicado ({ n: valor }, n = número de columna). */
 function alimento(codigo, fuente, nombre, valores = {}) {
@@ -28,8 +33,8 @@ function libro(hojas) {
   return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
 }
 
-test('lee el Excel de ejemplo sin avisos', async () => {
-  const r = leerAlimentos(await readFile(new URL('../../docs/ejemplos/ingredientes.xlsx', import.meta.url)));
+test('lee el Excel de ejemplo sin avisos', { skip: SIN_EJEMPLO }, async () => {
+  const r = leerAlimentos(await readFile(EJEMPLO));
   assert.equal(r.formato, 'alimentos@1');
   assert.equal(r.filas.length, 8);
   assert.equal(r.omitidas, 0);

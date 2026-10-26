@@ -2,11 +2,11 @@ import multer from 'multer';
 import path from 'node:path';
 import { env } from '../config/env.js';
 import { HttpError } from '../utils/HttpError.js';
+import { EXTENSIONES_PERMITIDAS as EXTENSIONES } from '../services/tipos-importacion.js';
 
-const EXTENSIONES = ['.xlsx', '.xls', '.csv'];
-
-// En memoria: el archivo se transforma a JSON y se guarda en BD, no en disco.
-export const uploadExcel = multer({
+// En memoria: el archivo se guarda en la BD (cola de importaciones), no en el disco del servidor.
+// La validación fina (extensión según el tipo y contenido real) se hace en tipos-importacion.js.
+export const uploadArchivo = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.maxUploadMb * 1024 * 1024 },
   fileFilter: (req, file, cb) => {

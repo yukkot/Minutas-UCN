@@ -1,6 +1,7 @@
 # Minutas
 
-Sistema para cargar ingredientes y recetas desde Excel, organizarlos en listas, revisar el inventario y simular un menú semanal.
+Sistema para cargar ingredientes (Excel) y recetas (PDF o Excel), organizarlos en listas, revisarlos en vistas
+separadas y simular un menú semanal.
 Las importaciones se procesan de forma **asíncrona** con workers escalables.
 
 ## Stack
@@ -27,7 +28,7 @@ minutas/
 │   │   ├── routes/          # Definición de endpoints
 │   │   ├── controllers/     # Leen la request y responden
 │   │   ├── jobs/            # Worker de importaciones (cola en PostgreSQL)
-│   │   ├── formatos/        # Motor genérico + definiciones de formatos de Excel (alimentos)
+│   │   ├── formatos/        # Lectores: motor de Excel + alimentos, y PDF de recetas
 │   │   ├── services/        # Lógica de negocio y consultas SQL
 │   │   ├── middlewares/     # Subida de archivos, manejo de errores
 │   │   ├── utils/
@@ -42,7 +43,7 @@ minutas/
 │   ├── src/
 │   │   ├── api/             # Cliente HTTP hacia el backend
 │   │   ├── components/      # Tabla, zona de carga, mensajes
-│   │   ├── pages/           # CargarExcel, Inventario, MenuSemanal
+│   │   ├── pages/           # CargarDatos, Ingredientes, Recetas, MenuSemanal
 │   │   └── styles/
 │   ├── Dockerfile           # Compila con Vite y sirve con Nginx
 │   └── nginx.conf           # Sirve la app y reenvía /api al backend
@@ -88,7 +89,8 @@ Eso construye y levanta cuatro contenedores:
 | `worker` | — | Procesa las importaciones en segundo plano (escalable) |
 | `db` | localhost:5432 | PostgreSQL (credenciales del `.env`; solo accesible desde tu PC) |
 
-Luego entra a http://localhost:8080 y carga `docs/ejemplos/ingredientes.xlsx` y `docs/ejemplos/recetas.xlsx`.
+Luego entra a http://localhost:8080 → **Cargar datos** y carga `docs/ejemplos/ingredientes.xlsx` (Ingredientes)
+y `docs/ejemplos/recetas.pdf` (Recetas PDF).
 
 Comandos útiles:
 
@@ -150,7 +152,8 @@ cd backend
 npm test
 ```
 
-Prueban el lector del formato de alimentos con el Excel de ejemplo (datos ficticios) y con casos borde. No necesitan base de datos.
+Prueban el lector de alimentos (Excel) y el de recetas (PDF) con los archivos de ejemplo y con casos borde.
+No necesitan base de datos.
 
 ## Importación asíncrona y listas
 
@@ -161,10 +164,17 @@ Frontend                    API (backend)                         Worker(s)
    │  ◄──── 202 + id          (responde sin esperar el procesamiento)
    │                                                        toma el trabajo (SKIP LOCKED)
    │  GET /importaciones/:id ◄──── estado + avance ◄─────── lee, valida y guarda por lotes
-   │  (sondeo cada 1 s)                                    "completada" o "fallida"
+   │  (sondeo cada 1 s)                                    "completada", "fallida" o "cancelada"
 ```
 
-- **Estados:** `pendiente` → `procesando` → `completada` | `fallida`.
+- **Tipos:** `ingredientes` (Excel de alimentos), `recetas_pdf` (PDF del sistema de producción) y `recetas`
+  (Excel genérico, sin listas). Se definen en `backend/src/services/tipos-importacion.js`.
+- **Estados:** `pendiente` → `procesando` → `completada` | `fallida` | `cancelada`.
+- **Fases del procesamiento:** `leyendo` (en PDF informa página por página) y `guardando` (informa registros
+  guardados). El frontend muestra la barra de avance y una estimación del tiempo restante.
+- **Cancelable:** una importación pendiente o en proceso se puede cancelar; el worker se detiene en menos de un
+  segundo y deshace lo que llevaba.
+- **Archivos validados** por extensión según el tipo y por su contenido real (un Excel renombrado a `.pdf` se rechaza).
 - **Atomicidad:** todo lo que modifica datos ocurre en una transacción. Si algo falla, la lista queda como estaba.
 - **Escalable:** varios workers toman trabajos distintos sin pisarse (`FOR UPDATE SKIP LOCKED`). Listas distintas
   se procesan en paralelo; las importaciones de una misma lista, en orden de llegada (gana el último Excel subido).
@@ -172,34 +182,46 @@ Frontend                    API (backend)                         Worker(s)
   `WORKER_TIMEOUT_MIN` minutos (hasta `WORKER_MAX_INTENTOS`). Los errores del archivo no se reintentan.
 - **Guardado por lotes** de `WORKER_TAMANO_LOTE` filas con `jsonb_to_recordset`, en vez de fila por fila.
 
-**Listas de ingredientes:** cada Excel de alimentos va a una lista, así distintas tablas no se mezclan
-(el mismo código puede existir en dos listas). Al importar se elige:
+**Listas:** cada Excel de alimentos y cada PDF de recetas va a una lista de su tipo, así distintas fuentes no se
+mezclan (el mismo código puede existir en dos listas). Al importar se elige:
 
 | Destino | Modo | Resultado |
 |---|---|---|
-| Lista nueva | — | Se crea la lista con el contenido del Excel |
-| Lista existente | `reemplazar` | La lista queda **igual al Excel**: se eliminan los alimentos que no vengan |
+| Lista nueva | — | Se crea la lista con el contenido del archivo |
+| Lista existente | `reemplazar` | La lista queda **igual al archivo**: se elimina lo que no venga |
 | Lista existente | `agregar` | Agrega nuevos y actualiza existentes (por código), sin eliminar |
 
-Eliminar una lista borra todos sus ingredientes. Las recetas aún no usan listas.
+Eliminar una lista borra todo su contenido. Ojo: borrar recetas (al eliminar su lista o al reemplazarla) también
+las quita de los menús donde estaban asignadas.
+
+El formato del PDF de recetas está documentado en `docs/formato-recetas-pdf.md`.
 
 ## API
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/health` | Verifica API y conexión a la BD |
-| GET | `/api/listas?tipo=ingredientes` | Listas con su cantidad de ingredientes e importaciones en curso |
+| GET | `/api/listas?tipo=` | Listas (`ingredientes` o `recetas`) con su cantidad de elementos e importaciones en curso |
 | POST | `/api/listas` | Crea una lista vacía (`nombre`, `descripcion`) |
-| GET / PATCH / DELETE | `/api/listas/:id` | Obtiene, renombra o elimina una lista (con sus ingredientes) |
-| GET | `/api/importaciones/formatos` | Definición de cada formato: columnas, tipos, unidades y obligatorios |
-| POST | `/api/importaciones/preview` | Lee y valida el Excel sin guardar (`archivo`, `tipo`) |
-| POST | `/api/importaciones` | **Encola** el Excel y responde `202` (`archivo`, `tipo`, y `lista_nombre` o `lista_id` + `modo`) |
-| GET | `/api/importaciones?lista_id=&limite=` | Historial de importaciones |
+| GET / PATCH / DELETE | `/api/listas/:id` | Obtiene, renombra o elimina una lista (con todo su contenido) |
+| GET | `/api/importaciones/formatos` | Definición de cada formato y de los tipos de importación |
+| POST | `/api/importaciones/preview` | Lee y valida sin guardar (`archivo`, `tipo`); en PDF solo las primeras 20 páginas |
+| POST | `/api/importaciones` | **Encola** el archivo y responde `202` (`archivo`, `tipo`, y `lista_nombre` o `lista_id` + `modo`) |
+| GET | `/api/importaciones?lista_id=&tipo=&limite=` | Historial de importaciones |
 | GET | `/api/importaciones/:id` | Estado y avance (`?datos=true` incluye el JSON transformado) |
 | POST | `/api/importaciones/:id/reintentar` | Vuelve a encolar una importación fallida |
+| POST | `/api/importaciones/:id/cancelar` | Cancela una importación pendiente o en proceso |
+| DELETE | `/api/importaciones/:id` | Quita una importación terminada del historial (los datos importados se conservan) |
+| POST | `/api/importaciones/limpiar` | Quita del historial todas las importaciones terminadas |
 | GET | `/api/ingredientes?lista_id=&q=&pagina=&por_pagina=` | Ingredientes paginados: `{ total, pagina, por_pagina, items }` |
 | GET | `/api/ingredientes/nutrientes` | Catálogo de nutrientes: clave, nombre, unidad y si es obligatorio |
-| GET | `/api/recetas?q=` | Lista y busca recetas |
+| POST | `/api/ingredientes` | Crea un alimento (`lista_id`, `codigo`, `nombre`, `fuente`, `porcion_g`, `nutrientes`); mismas reglas que el Excel |
+| GET / PUT / DELETE | `/api/ingredientes/:id` | Obtiene, reemplaza (puede cambiar de lista) o elimina un alimento |
+| POST | `/api/ingredientes/eliminar` | Elimina varios alimentos (`{ ids: [...] }`) |
+| GET | `/api/recetas?lista_id=&q=` | Recetas (busca también por ingrediente). Con `&pagina=&por_pagina=` responde paginado |
+| POST | `/api/recetas` | Crea una receta con sus ingredientes (`lista_id` opcional; con lista, `codigo` obligatorio) |
+| GET / PUT / DELETE | `/api/recetas/:id` | Obtiene (con ingredientes), reemplaza o elimina una receta |
+| POST | `/api/recetas/eliminar` | Elimina varias recetas (`{ ids: [...] }`) |
 | GET / POST | `/api/menus` | Lista o crea menús |
 | GET / PUT / DELETE | `/api/menus/:id` | Obtiene, reemplaza o elimina un menú |
 
@@ -207,12 +229,14 @@ Ejemplos listos para ejecutar en `backend/requests.http`.
 
 ## Base de datos
 
-- `listas`: grupos de ingredientes (`nombre` único por tipo).
+- `listas`: grupos de ingredientes o de recetas (`nombre` único por tipo).
 - `importaciones`: cola de trabajos e historial: estado, avance, archivo (mientras se procesa), formato usado
   (`alimentos@1`), JSON transformado y avisos.
 - `ingredientes`: pertenece a una lista; `codigo` único **dentro de la lista**, `nombre`, `fuente`, `porcion_g`
   y `nutrientes` (`JSONB`). Ver `docs/formato-excel.md`.
-- `recetas`: `nombre` único + `atributos` (`JSONB`) con el resto de las columnas.
+- `recetas`: desde PDF pertenecen a una lista (`codigo` único dentro de ella) y guardan porción y página de origen;
+  desde Excel (sin lista) tienen `nombre` único y `atributos` (`JSONB`).
+- `receta_ingredientes`: una fila por producto de cada receta (cantidad, unidad, aprovechamientos y pérdidas).
 - `menus`, `menu_items`: menú semanal (día 0–6 × tiempo de comida → receta).
 
 Para cambiar el esquema, crea un archivo nuevo en `backend/src/db/migrations/`
@@ -220,6 +244,8 @@ Para cambiar el esquema, crea un archivo nuevo en `backend/src/db/migrations/`
 
 ## Próximos pasos
 
-- Definir el formato oficial del Excel de recetas.
-- Relacionar recetas con ingredientes (`receta_ingredientes` con cantidades) para calcular la nutrición real.
+- Relacionar los productos de las recetas (`1.01.01.015.00`) con los alimentos de la tabla nutricional
+  (códigos `1`, `2`, …): hoy son catálogos distintos, así que falta una tabla de equivalencias para calcular
+  la nutrición real de cada receta.
+- Filtrar por lista de recetas en el menú semanal (con miles de recetas, los selectores se vuelven largos).
 - Descontar stock según el menú planificado.

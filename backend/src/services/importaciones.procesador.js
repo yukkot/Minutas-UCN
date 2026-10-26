@@ -2,16 +2,24 @@
 // Lo usa el worker (jobs/importaciones.worker.js); la API solo encola.
 import { leerExcel } from './excel.service.js';
 import { tieneFormato, leerSegunFormato } from '../formatos/index.js';
+import { leerRecetasPdf } from '../formatos/recetas-pdf.js';
+import { configTipo } from './tipos-importacion.js';
 import { query, withTransaction } from '../db/pool.js';
 import { HttpError } from '../utils/HttpError.js';
 import { env } from '../config/env.js';
 
 // Espacio de nombres para los advisory locks de listas (evita choques con otros locks)
 const LOCK_LISTAS = 4501;
+// Cada cuánto se escribe el avance en la BD como máximo (también es el "latido")
+const INTERVALO_AVANCE_MS = 700;
+
+/** Se lanza cuando el usuario cancela una importación en curso. */
+export class ImportacionCancelada extends Error {
+  constructor() { super('Importación cancelada por el usuario'); }
+}
 
 // ---------------------------------------------------------------------------
-// Lectura: formato registrado (formatos/index.js) o lectura genérica.
-// Devuelve { hoja, formato, columnas, filas, avisos, omitidas }
+// Lectura. Todas devuelven { hoja, formato, columnas, filas, avisos, omitidas }
 // ---------------------------------------------------------------------------
 
 const COLUMNAS_NOMBRE = ['nombre', 'receta', 'plato', 'preparacion'];
@@ -48,9 +56,19 @@ function leerRecetasGenerico(buffer) {
   return { hoja, formato: null, columnas, filas, avisos, omitidas: avisos.length };
 }
 
-export function leerArchivo(buffer, tipo) {
-  const resultado = tieneFormato(tipo) ? leerSegunFormato(tipo, buffer) : leerRecetasGenerico(buffer);
-  if (!resultado.filas.length) {
+/**
+ * Lee el archivo según su tipo.
+ * @param {{ maxPaginas?: number, alAvanzar?: Function }} opciones  solo aplican a PDF
+ */
+export async function leerArchivo(buffer, tipo, opciones = {}) {
+  configTipo(tipo);
+  let resultado;
+  if (tipo === 'recetas_pdf') resultado = await leerRecetasPdf(buffer, opciones);
+  else if (tieneFormato(tipo)) resultado = leerSegunFormato(tipo, buffer);
+  else resultado = leerRecetasGenerico(buffer);
+
+  const parcial = resultado.paginasLeidas !== undefined && resultado.paginasLeidas < resultado.totalPaginas;
+  if (!resultado.filas.length && !parcial) {
     throw new HttpError(422, 'El archivo no tiene filas válidas para importar', {
       omitidas: resultado.omitidas,
       avisos: resultado.avisos.slice(0, 20),
@@ -60,8 +78,7 @@ export function leerArchivo(buffer, tipo) {
 }
 
 // ---------------------------------------------------------------------------
-// Guardado por lotes: un INSERT ... SELECT FROM jsonb_to_recordset por lote.
-// Devuelve la cantidad de filas escritas.
+// Guardado por lotes. Devuelve la cantidad de registros escritos.
 // ---------------------------------------------------------------------------
 
 const GUARDAR_LOTE = {
@@ -78,21 +95,63 @@ const GUARDAR_LOTE = {
     );
     return rowCount;
   },
+
   async recetas(db, trabajo, lote) {
     const { rowCount } = await db.query(
       `INSERT INTO recetas (nombre, tipo, atributos, importacion_id)
        SELECT x.nombre, x.tipo, x.atributos, $1
        FROM jsonb_to_recordset($2::jsonb) AS x(nombre text, tipo text, atributos jsonb)
-       ON CONFLICT (nombre) DO UPDATE
+       ON CONFLICT (nombre) WHERE lista_id IS NULL DO UPDATE
        SET tipo = EXCLUDED.tipo, atributos = EXCLUDED.atributos,
            importacion_id = EXCLUDED.importacion_id, actualizado_en = now()`,
       [trabajo.id, JSON.stringify(lote)],
     );
     return rowCount;
   },
+
+  async recetas_pdf(db, trabajo, lote) {
+    // 1. Recetas (upsert por código dentro de la lista)
+    const { rows } = await db.query(
+      `INSERT INTO recetas (lista_id, codigo, nombre, porcion_cantidad, porcion_unidad, medida_casera,
+                            sin_receta, pagina, importacion_id)
+       SELECT $1, x.codigo, x.nombre, x.porcion_cantidad, x.porcion_unidad, x.medida_casera,
+              x.sin_receta, x.pagina, $2
+       FROM jsonb_to_recordset($3::jsonb) AS x(codigo text, nombre text, porcion_cantidad numeric,
+              porcion_unidad text, medida_casera text, sin_receta boolean, pagina int)
+       ON CONFLICT (lista_id, codigo) DO UPDATE
+       SET nombre = EXCLUDED.nombre, porcion_cantidad = EXCLUDED.porcion_cantidad,
+           porcion_unidad = EXCLUDED.porcion_unidad, medida_casera = EXCLUDED.medida_casera,
+           sin_receta = EXCLUDED.sin_receta, pagina = EXCLUDED.pagina,
+           importacion_id = EXCLUDED.importacion_id, actualizado_en = now()
+       RETURNING id, codigo`,
+      [trabajo.lista_id, trabajo.id, JSON.stringify(lote.map(({ ingredientes, ...receta }) => receta))],
+    );
+    const idPorCodigo = new Map(rows.map((r) => [r.codigo, r.id]));
+
+    // 2. Sus ingredientes: se reemplazan completos (la receta queda igual al PDF)
+    await db.query('DELETE FROM receta_ingredientes WHERE receta_id = ANY($1::int[])', [rows.map((r) => r.id)]);
+    const ingredientes = lote.flatMap((r) => r.ingredientes.map((i) => ({ receta_id: idPorCodigo.get(r.codigo), ...i })));
+    if (ingredientes.length) {
+      await db.query(
+        `INSERT INTO receta_ingredientes (receta_id, orden, producto_codigo, producto_nombre, cantidad, unidad,
+           ganancia_coccion_pct, aprovechamiento_coccion_pct, perdida_limpieza_pct, aprovechamiento_limpieza_pct,
+           perdida_descongelacion_pct, tiempo_descongelacion, cantidad_requerida, unidad_requerida)
+         SELECT x.receta_id, x.orden, x.producto_codigo, x.producto_nombre, x.cantidad, x.unidad,
+           x.ganancia_coccion_pct, x.aprovechamiento_coccion_pct, x.perdida_limpieza_pct, x.aprovechamiento_limpieza_pct,
+           x.perdida_descongelacion_pct, x.tiempo_descongelacion, x.cantidad_requerida, x.unidad_requerida
+         FROM jsonb_to_recordset($1::jsonb) AS x(receta_id int, orden smallint, producto_codigo text,
+           producto_nombre text, cantidad numeric, unidad text, ganancia_coccion_pct numeric,
+           aprovechamiento_coccion_pct numeric, perdida_limpieza_pct numeric, aprovechamiento_limpieza_pct numeric,
+           perdida_descongelacion_pct numeric, tiempo_descongelacion text, cantidad_requerida numeric,
+           unidad_requerida text)`,
+        [JSON.stringify(ingredientes)],
+      );
+    }
+    return rows.length;
+  },
 };
 
-/** En modo "reemplazar", borra de la lista lo que ya no viene en el Excel. */
+/** En modo "reemplazar", borra de la lista lo que ya no viene en el archivo. */
 const ELIMINAR_SOBRANTES = {
   async ingredientes(db, trabajo, filas) {
     const { rowCount } = await db.query(
@@ -101,27 +160,63 @@ const ELIMINAR_SOBRANTES = {
     );
     return rowCount;
   },
+  // Ojo: borrar una receta también la quita de los menús donde estaba asignada.
+  async recetas_pdf(db, trabajo, filas) {
+    const { rowCount } = await db.query(
+      'DELETE FROM recetas WHERE lista_id = $1 AND NOT (codigo = ANY($2::text[]))',
+      [trabajo.lista_id, filas.map((f) => f.codigo)],
+    );
+    return rowCount;
+  },
 };
 
 /**
- * Procesa un trabajo de importación. Todo lo que toca los datos va en UNA transacción:
- * si algo falla, la lista queda exactamente como estaba.
+ * Escribe el avance como máximo cada INTERVALO_AVANCE_MS (salvo forzar) y de paso
+ * revisa si el usuario pidió cancelar. Va fuera de la transacción para que el
+ * frontend lo vea en tiempo real. Las claves de "campos" son siempre internas.
+ */
+function crearRegistroAvance(id) {
+  let ultimo = 0;
+  return async (campos, { forzar = false } = {}) => {
+    const ahora = Date.now();
+    if (!forzar && ahora - ultimo < INTERVALO_AVANCE_MS) return;
+    ultimo = ahora;
+    const claves = Object.keys(campos);
+    const asignaciones = claves.map((k, i) => `${k} = $${i + 2}`).join(', ');
+    const { rows: [fila] } = await query(
+      `UPDATE importaciones SET ${asignaciones}${claves.length ? ',' : ''} latido_en = now()
+       WHERE id = $1 RETURNING cancelacion_solicitada`,
+      [id, ...claves.map((k) => campos[k])],
+    );
+    if (fila?.cancelacion_solicitada) throw new ImportacionCancelada();
+  };
+}
+
+/**
+ * Procesa un trabajo de importación en dos fases:
+ *   1. "leyendo":   lee y valida el archivo (en un PDF grande es lo que más tarda)
+ *   2. "guardando": guarda por lotes en UNA transacción; si algo falla o se cancela,
+ *                   la lista queda exactamente como estaba.
  * @param {{ id, tipo, modo, lista_id, archivo }} trabajo
  */
 export async function procesarImportacion(trabajo) {
-  if (tieneListas(trabajo.tipo) && !trabajo.lista_id) {
+  const config = configTipo(trabajo.tipo);
+  if (config.tipoLista && !trabajo.lista_id) {
     throw new HttpError(409, 'La lista de destino fue eliminada antes de procesar el archivo');
   }
+  const avance = crearRegistroAvance(trabajo.id);
 
-  const { hoja, formato, columnas, filas, avisos, omitidas } = leerArchivo(trabajo.archivo, trabajo.tipo);
+  // ---- Fase 1: lectura
+  await avance({ fase: 'leyendo', paginas_leidas: null, paginas_total: null }, { forzar: true });
+  const { hoja, formato, columnas, filas, avisos, omitidas } = await leerArchivo(trabajo.archivo, trabajo.tipo, {
+    alAvanzar: (leidas, total) => avance({ paginas_leidas: leidas, paginas_total: total }, { forzar: leidas === total }),
+  });
 
-  // Fuera de la transacción: así el frontend ve el total y los avisos mientras se guarda.
-  await query(
-    `UPDATE importaciones SET hoja = $2, formato = $3, columnas = $4, total_filas = $5,
-            omitidas = $6, avisos = $7, latido_en = now()
-     WHERE id = $1`,
-    [trabajo.id, hoja, formato, columnas, filas.length, omitidas, JSON.stringify(avisos)],
-  );
+  // ---- Fase 2: guardado
+  await avance({
+    fase: 'guardando', hoja, formato, columnas, total_filas: filas.length,
+    omitidas, avisos: JSON.stringify(avisos), procesadas: 0,
+  }, { forzar: true });
 
   return withTransaction(async (db) => {
     if (trabajo.lista_id) {
@@ -135,10 +230,8 @@ export async function procesarImportacion(trabajo) {
     const tamano = env.worker.tamanoLote;
     for (let i = 0; i < filas.length; i += tamano) {
       guardadas += await GUARDAR_LOTE[trabajo.tipo](db, trabajo, filas.slice(i, i + tamano));
-      // Progreso fuera de la transacción para que sea visible de inmediato
-      await query('UPDATE importaciones SET procesadas = $2, latido_en = now() WHERE id = $1', [
-        trabajo.id, Math.min(i + tamano, filas.length),
-      ]);
+      const hechas = Math.min(i + tamano, filas.length);
+      await avance({ procesadas: hechas }, { forzar: hechas === filas.length });
     }
 
     let eliminadas = 0;
@@ -148,7 +241,7 @@ export async function procesarImportacion(trabajo) {
     // El cambio de estado va en la misma transacción que los datos: o queda todo, o nada.
     await db.query(
       `UPDATE importaciones
-       SET estado = 'completada', procesadas = $2, guardadas = $3, eliminadas = $4, datos = $5,
+       SET estado = 'completada', fase = NULL, procesadas = $2, guardadas = $3, eliminadas = $4, datos = $5,
            archivo = NULL, error = NULL, error_detalle = NULL, finalizado_en = now()
        WHERE id = $1`,
       [trabajo.id, filas.length, guardadas, eliminadas, JSON.stringify(filas)],
@@ -156,6 +249,3 @@ export async function procesarImportacion(trabajo) {
     return { guardadas, eliminadas };
   });
 }
-
-export const tieneListas = (tipo) => tipo === 'ingredientes';
-export const soportaReemplazo = (tipo) => Boolean(ELIMINAR_SOBRANTES[tipo]);
