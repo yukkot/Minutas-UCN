@@ -8,7 +8,7 @@ const SECCIONES = [
   { ruta: '/cargar', nombre: 'Cargar datos' },
   { ruta: '/ingredientes', nombre: 'Ingredientes' },
   { ruta: '/recetas', nombre: 'Recetas' },
-  { ruta: '/menu', nombre: 'Menú semanal' },
+  { ruta: '/menu', nombre: 'Minuta' },
 ];
 
 export default function App() {

@@ -5,6 +5,7 @@ import BarraSeleccion from '../components/BarraSeleccion.jsx';
 import DataTable from '../components/DataTable.jsx';
 import FormIngrediente from '../components/FormIngrediente.jsx';
 import GestionListas from '../components/GestionListas.jsx';
+import { IconoBasura, IconoLapiz } from '../components/Iconos.jsx';
 import Modal from '../components/Modal.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Paginador from '../components/Paginador.jsx';
@@ -118,7 +119,6 @@ export default function Ingredientes() {
       <p className="lead">Alimentos con su información nutricional por porción, organizados por listas.</p>
       <Mensaje mensaje={mensaje} />
 
-      <h2>Listas de ingredientes <span className="count">({listas.length})</span></h2>
       <GestionListas tipo="ingredientes" listas={listas} seleccionada={listaId} onElegir={elegirLista} onCambio={alCambiarListas} />
 
       <div className="row seccion">
@@ -156,8 +156,8 @@ export default function Ingredientes() {
         onAlternarTodos={() => alternarTodos(datos.items.map((i) => i.id))}
         acciones={(id) => (
           <div className="acciones">
-            <button className="btn btn-sm" onClick={() => setFormulario({ ingrediente: datos.items.find((i) => i.id === id) })}>Editar</button>
-            <button className="btn btn-sm danger" onClick={() => eliminarUno(id)}>Eliminar</button>
+            <button className="btn btn-sm btn-icono" title="Editar" aria-label="Editar" onClick={() => setFormulario({ ingrediente: datos.items.find((i) => i.id === id) })}><IconoLapiz /></button>
+            <button className="btn btn-sm btn-icono danger" title="Eliminar" aria-label="Eliminar" onClick={() => eliminarUno(id)}><IconoBasura /></button>
           </div>
         )}
       />

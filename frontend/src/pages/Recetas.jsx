@@ -114,7 +114,6 @@ export default function Recetas() {
       </p>
       <Mensaje mensaje={mensaje} />
 
-      <h2>Listas de recetas <span className="count">({listas.length})</span></h2>
       <GestionListas tipo="recetas" listas={listas} seleccionada={listaId} onElegir={elegirLista} onCambio={alCambiarListas} />
 
       <div className="row seccion">

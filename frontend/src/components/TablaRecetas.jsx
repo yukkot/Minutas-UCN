@@ -73,11 +73,9 @@ export default function TablaRecetas({ recetas, mostrarLista, vacio, seleccionad
                 <td className="num">{r.sin_receta ? <span className="badge">sin receta</span> : r.total_ingredientes}</td>
                 <td className="col-acciones">
                   <div className="acciones">
-                    {r.total_ingredientes > 0 && (
-                      <button className="btn btn-sm" aria-expanded={abierta === r.id} onClick={() => alternarDetalle(r.id)}>
-                        {abierta === r.id ? 'Ocultar' : 'Ver'}
-                      </button>
-                    )}
+                    <button className="btn btn-sm" disabled={!r.total_ingredientes} aria-expanded={abierta === r.id} onClick={() => alternarDetalle(r.id)}>
+                      {abierta === r.id ? 'Ocultar' : 'Ver'}
+                    </button>
                     {onEditar && <button className="btn btn-sm" onClick={() => onEditar(r)}>Editar</button>}
                     {onEliminar && <button className="btn btn-sm danger" onClick={() => onEliminar(r)}>Eliminar</button>}
                   </div>

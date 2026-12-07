@@ -4,6 +4,9 @@ import Mensaje from '../components/Mensaje.jsx';
 import { DIAS, TIEMPOS } from '../constants.js';
 import { kcal } from '../utils.js';
 
+/** "Recetas Cliente" -> "RC" */
+const iniciales = (nombre) => nombre.split(/\s+/).filter(Boolean).map((p) => p[0].toUpperCase()).join('');
+
 const clave = (dia, tiempo) => `${dia}-${tiempo}`;
 
 // items del backend [{dia, tiempo, receta_id}] <-> objeto { "0-almuerzo": 3 }
@@ -75,7 +78,7 @@ export default function MenuSemanal() {
       setMenus((prev) => prev.map((m) => (m.id === menu.id ? { ...m, nombre: menu.nombre, dias: menu.dias } : m)));
       setMensaje({ texto: 'Menú guardado.' });
     } catch (e) {
-      setMensaje({ error: true, texto: e.message, detalle: e.details });
+      setMensaje({ error: true, texto: e.message });
     }
   }
 
@@ -115,7 +118,7 @@ export default function MenuSemanal() {
   if (!recetas.length) {
     return (
       <section>
-        <h1>Simular menú semanal</h1>
+        <h1>Planificar minuta</h1>
         <Mensaje mensaje={mensaje} />
         <div className="empty">Primero carga recetas desde “Cargar datos” para armar el menú.</div>
       </section>
@@ -124,7 +127,7 @@ export default function MenuSemanal() {
 
   return (
     <section>
-      <h1>Simular menú semanal</h1>
+      <h1>Planificar minuta</h1>
       <p className="lead">
         Asigna una receta a cada tiempo de comida. Si las recetas tienen una columna de calorías, se suman por día.
       </p>
@@ -180,7 +183,7 @@ export default function MenuSemanal() {
                         onChange={(e) => asignar(i, t.id, e.target.value)}
                       >
                         <option value="">—</option>
-                        {recetas.map((r) => <option key={r.id} value={r.id}>{r.nombre}{r.lista_nombre ? ` · ${r.lista_nombre}` : ''}</option>)}
+                        {recetas.map((r) => <option key={r.id} value={r.id}>{r.nombre}{r.lista_nombre ? ` [${iniciales(r.lista_nombre)}]` : ''}</option>)}
                       </select>
                     </div>
                   ))}

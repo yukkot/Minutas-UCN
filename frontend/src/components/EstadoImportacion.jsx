@@ -114,12 +114,7 @@ export function ProgresoImportacion({ importacion: imp, onReintentar, onCancelar
 
       {estado === 'cancelada' && <p>Importación cancelada. La lista quedó como estaba antes de importar.</p>}
 
-      {estado === 'fallida' && (
-        <>
-          <p className="msg err">{imp.error}</p>
-          {imp.error_detalle && <pre className="detalle">{JSON.stringify(imp.error_detalle, null, 2)}</pre>}
-        </>
-      )}
+      {estado === 'fallida' && <p className="msg err">{imp.error}</p>}
 
       <div className="row mt">
         {puedeCancelar(imp) && onCancelar && (

@@ -30,7 +30,6 @@ function filaVistaPrevia(tipo, fila) {
       nombre: fila.nombre,
       porcion: fila.porcion_cantidad === null ? '' : `${String(fila.porcion_cantidad).replace('.', ',')} ${fila.porcion_unidad ?? ''}`,
       ingredientes: fila.sin_receta ? 'sin receta' : fila.ingredientes.length,
-      primeros: fila.ingredientes.slice(0, 3).map((i) => i.producto_nombre).join(', '),
     };
   }
   const { nutrientes, atributos, ...resto } = fila;

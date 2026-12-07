@@ -6,7 +6,7 @@ const esNumero = (v) => typeof v === 'number';
  *   ids               ids de cada fila, en el mismo orden que "filas"
  *   seleccionados     Set de ids marcados  -> agrega una columna de casillas
  *   onAlternar(id)    / onAlternarTodos()
- *   acciones(id)      contenido de la última columna (botones Editar / Eliminar)
+ *   acciones(id)      botones de la fila; van después de las casillas
  */
 export default function DataTable({ filas, vacio = 'Sin datos todavía.', ids, seleccionados, onAlternar, onAlternarTodos, acciones }) {
   if (!filas?.length) return <div className="empty">{vacio}</div>;
@@ -24,8 +24,8 @@ export default function DataTable({ filas, vacio = 'Sin datos todavía.', ids, s
                 <input type="checkbox" aria-label="Seleccionar todos los de esta página" checked={todos} onChange={onAlternarTodos} />
               </th>
             )}
-            {columnas.map((c) => <th key={c}>{c}</th>)}
             {acciones && <th className="col-acciones">Acciones</th>}
+            {columnas.map((c) => <th key={c}>{c}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -38,10 +38,10 @@ export default function DataTable({ filas, vacio = 'Sin datos todavía.', ids, s
                     <input type="checkbox" aria-label="Seleccionar fila" checked={seleccionados.has(id)} onChange={() => onAlternar(id)} />
                   </td>
                 )}
+                {acciones && <td className="col-acciones">{acciones(id)}</td>}
                 {columnas.map((c) => (
                   <td key={c} className={esNumero(fila[c]) ? 'num' : undefined}>{fila[c] ?? ''}</td>
                 ))}
-                {acciones && <td className="col-acciones">{acciones(id)}</td>}
               </tr>
             );
           })}

@@ -55,21 +55,27 @@ export default function GestionListas({ tipo, listas, seleccionada, onElegir, on
     }
   }
 
-  const botonCrear = <button className="btn btn-sm" onClick={crear}>+ Nueva lista vacía</button>;
+  // Título y botón en la misma línea
+  const encabezado = (
+    <div className="row seccion">
+      <h2>Listas de {tipo} <span className="count">({listas.length})</span></h2>
+      <button className="btn btn-sm" onClick={crear}>+ Nueva lista vacía</button>
+    </div>
+  );
 
   if (!listas.length) {
     return (
-      <div className="empty">
-        Aún no hay listas. Se crean al importar {origen} desde “Cargar datos”, o puedes crear una vacía.
-        <div className="mt">{botonCrear}</div>
-      </div>
+      <>
+        {encabezado}
+        <div className="empty">Aún no hay listas. Se crean al importar {origen} desde “Cargar datos”, o puedes crear una vacía.</div>
+      </>
     );
   }
 
   return (
     <>
-    <div className="row mb">{botonCrear}</div>
-    <div className="scroll">
+    {encabezado}
+    <div className="scroll listas">
       <table>
         <thead>
           <tr><th>Lista</th><th>{elementos[0].toUpperCase() + elementos.slice(1)}</th><th>Actualizada</th><th>Acciones</th></tr>

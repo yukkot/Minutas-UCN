@@ -115,7 +115,7 @@ export default function CargarDatos() {
     setLeyendo(true);
     api.importaciones.previsualizar(archivo, tipo)
       .then((p) => vigente && setPreview(p))
-      .catch((e) => vigente && setMensaje({ error: true, texto: e.message, detalle: e.details }))
+      .catch((e) => vigente && setMensaje({ error: true, texto: e.message }))
       .finally(() => vigente && setLeyendo(false));
     return () => { vigente = false; };
   }, [archivo, tipo]);
@@ -151,7 +151,7 @@ export default function CargarDatos() {
       cargarHistorial();
       cargarListas();
     } catch (e) {
-      setMensaje({ error: true, texto: e.message, detalle: e.details });
+      setMensaje({ error: true, texto: e.message });
     } finally {
       setEnviando(false);
     }
@@ -212,7 +212,8 @@ export default function CargarDatos() {
         {config.lista && (
           <fieldset className="destino">
             <legend>Lista de {config.lista} de destino</legend>
-            <div className="row mb">
+            {/* Nueva/existente y el nombre o la lista, en una sola línea */}
+            <div className="row">
               <Segmentado
                 nombre="destino"
                 opciones={[{ id: 'nueva', nombre: 'Nueva lista' }, { id: 'existente', nombre: 'Lista existente' }]}
@@ -220,20 +221,17 @@ export default function CargarDatos() {
                 onChange={setDestino}
                 deshabilitadas={listasDelTipo.length ? [] : ['existente']}
               />
-            </div>
-
-            {destino === 'nueva' ? (
-              <label className="campo">
-                Nombre de la lista
-                <input
-                  type="text" maxLength={120} value={listaNombre}
-                  placeholder={config.lista === 'recetas' ? 'Ej: Recetas noviembre 2025' : 'Ej: Tabla TCA 2018'}
-                  onChange={(e) => setListaNombre(e.target.value)}
-                />
-              </label>
-            ) : (
-              <>
-                <label className="campo">
+              {destino === 'nueva' ? (
+                <label className="campo-linea">
+                  Nombre de la lista
+                  <input
+                    type="text" maxLength={120} value={listaNombre}
+                    placeholder={config.lista === 'recetas' ? 'Ej: Recetas noviembre 2025' : 'Ej: Tabla TCA 2018'}
+                    onChange={(e) => setListaNombre(e.target.value)}
+                  />
+                </label>
+              ) : (
+                <label className="campo-linea">
                   Lista
                   <select value={listaId} onChange={(e) => setListaId(e.target.value)}>
                     {listasDelTipo.map((l) => (
@@ -241,6 +239,10 @@ export default function CargarDatos() {
                     ))}
                   </select>
                 </label>
+              )}
+            </div>
+            {destino === 'existente' && (
+              <>
                 <div className="modos">
                   {modos(config.elemento).map((m) => (
                     <label key={m.id} className="modo">
