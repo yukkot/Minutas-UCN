@@ -1,19 +1,97 @@
 import { query, withTransaction } from '../db/pool.js';
 import { HttpError } from '../utils/HttpError.js';
 
-export const TIEMPOS = ['desayuno', 'almuerzo', 'once', 'cena'];
+// Tiempos de comida en el orden del día (manual, p. 9)
+export const TIEMPOS = ['desayuno', 'almuerzo', 'once', 'cena', 'colacion'];
 
-function validarMenu({ nombre, dias }) {
-  if (nombre !== undefined && !String(nombre).trim()) throw new HttpError(400, 'El nombre no puede estar vacío');
-  if (dias !== undefined && ![5, 7].includes(Number(dias))) throw new HttpError(400, '"dias" debe ser 5 o 7');
+// Componentes posibles de cada tiempo de comida (manual, Tabla 3)
+const PARTES_DESAYUNO = ['porcion_liquida', 'porcion_solida', 'acompanamiento'];
+const PARTES_ALMUERZO = ['sopa', 'entrada', 'principal', 'acompanamiento', 'postre', 'bebestible'];
+export const COMPONENTES = {
+  desayuno: PARTES_DESAYUNO,
+  almuerzo: PARTES_ALMUERZO,
+  once: PARTES_DESAYUNO,
+  cena: PARTES_ALMUERZO,
+  colacion: ['colacion'],
+};
+
+const ZONAS = ['norte_grande', 'norte_chico', 'centro', 'sur'];
+const TIPOS_MINUTA = ['fija', 'variable', 'ciclica'];
+const MAX_DIAS = 84; // 12 semanas × 7 días
+
+// Si no se eligen tiempos: solo almuerzo, como en la minuta del cliente
+const TIEMPOS_POR_DEFECTO = [{ id: 'almuerzo', porcentaje: null, componentes: ['entrada', 'principal', 'acompanamiento', 'postre'] }];
+
+const vacio = (v) => v === undefined || v === null || v === '';
+const entero = (v, min, max) => Number.isInteger(Number(v)) && Number(v) >= min && Number(v) <= max;
+
+function validarTiempos(tiempos) {
+  if (!Array.isArray(tiempos) || !tiempos.length) throw new HttpError(400, 'Elige al menos un tiempo de comida');
+  const vistos = new Set();
+  const limpios = tiempos.map((t) => {
+    if (!TIEMPOS.includes(t?.id)) throw new HttpError(400, `Tiempo de comida desconocido: ${t?.id}`);
+    if (vistos.has(t.id)) throw new HttpError(400, `Tiempo de comida repetido: ${t.id}`);
+    vistos.add(t.id);
+    const porcentaje = vacio(t.porcentaje) ? null : Number(t.porcentaje);
+    if (porcentaje !== null && !(porcentaje >= 0 && porcentaje <= 100)) throw new HttpError(400, `El % de ${t.id} debe estar entre 0 y 100`);
+    const componentes = (t.componentes ?? []).filter((c) => COMPONENTES[t.id].includes(c));
+    if (!componentes.length) throw new HttpError(400, `Elige al menos un componente para ${t.id}`);
+    return { id: t.id, porcentaje, componentes: COMPONENTES[t.id].filter((c) => componentes.includes(c)) };
+  });
+  return limpios.sort((a, b) => TIEMPOS.indexOf(a.id) - TIEMPOS.indexOf(b.id));
+}
+
+/** Valida los campos de configuración que vengan y los deja listos para la BD ('' -> null). */
+function configuracion(datos) {
+  const c = {};
+  if (datos.nombre !== undefined) {
+    if (!String(datos.nombre).trim()) throw new HttpError(400, 'El nombre no puede estar vacío');
+    c.nombre = String(datos.nombre).trim();
+  }
+  if (datos.dias !== undefined) {
+    if (![5, 6, 7].includes(Number(datos.dias))) throw new HttpError(400, 'Los días por semana deben ser 5, 6 o 7');
+    c.dias = Number(datos.dias);
+  }
+  if (datos.semanas !== undefined) {
+    if (!entero(datos.semanas, 1, 12)) throw new HttpError(400, 'Las semanas deben ser de 1 a 12');
+    c.semanas = Number(datos.semanas);
+  }
+  if (datos.fecha_inicio !== undefined) {
+    if (!vacio(datos.fecha_inicio) && !/^\d{4}-\d{2}-\d{2}$/.test(datos.fecha_inicio)) throw new HttpError(400, 'Fecha de inicio inválida');
+    c.fecha_inicio = vacio(datos.fecha_inicio) ? null : datos.fecha_inicio;
+  }
+  if (datos.servicio !== undefined) c.servicio = vacio(datos.servicio) ? null : String(datos.servicio).trim();
+  if (datos.kcal !== undefined) {
+    if (!vacio(datos.kcal) && !(Number(datos.kcal) > 0)) throw new HttpError(400, 'Las kcal deben ser mayores que 0');
+    c.kcal = vacio(datos.kcal) ? null : Number(datos.kcal);
+  }
+  if (datos.tiempos !== undefined) c.tiempos = JSON.stringify(validarTiempos(datos.tiempos));
+  if (datos.opciones !== undefined) {
+    if (!entero(datos.opciones, 1, 4)) throw new HttpError(400, 'Las opciones de plato principal deben ser de 1 a 4');
+    c.opciones = Number(datos.opciones);
+  }
+  if (datos.tipo_minuta !== undefined) {
+    if (!vacio(datos.tipo_minuta) && !TIPOS_MINUTA.includes(datos.tipo_minuta)) throw new HttpError(400, 'Tipo de minuta inválido');
+    c.tipo_minuta = vacio(datos.tipo_minuta) ? null : datos.tipo_minuta;
+  }
+  if (datos.ciclo_dias !== undefined) {
+    if (!vacio(datos.ciclo_dias) && !entero(datos.ciclo_dias, 1, MAX_DIAS)) throw new HttpError(400, 'Los días del ciclo deben ser de 1 a 84');
+    c.ciclo_dias = vacio(datos.ciclo_dias) ? null : Number(datos.ciclo_dias);
+  }
+  if (datos.zona !== undefined) {
+    if (!vacio(datos.zona) && !ZONAS.includes(datos.zona)) throw new HttpError(400, 'Zona inválida');
+    c.zona = vacio(datos.zona) ? null : datos.zona;
+  }
+  if (datos.alergias !== undefined) c.alergias = vacio(datos.alergias) ? null : String(datos.alergias).trim();
+  return c;
 }
 
 function validarItems(items) {
   if (!Array.isArray(items)) throw new HttpError(400, '"items" debe ser un arreglo');
   for (const it of items) {
-    if (!Number.isInteger(it.dia) || it.dia < 0 || it.dia > 6) throw new HttpError(400, 'dia inválido', it);
-    if (!TIEMPOS.includes(it.tiempo)) throw new HttpError(400, 'tiempo inválido', it);
-    if (!Number.isInteger(it.receta_id)) throw new HttpError(400, 'receta_id inválido', it);
+    if (!Number.isInteger(it.dia) || it.dia < 0 || it.dia >= MAX_DIAS) throw new HttpError(400, 'Día inválido');
+    if (!TIEMPOS.includes(it.tiempo)) throw new HttpError(400, 'Tiempo de comida inválido');
+    if (!Number.isInteger(it.receta_id)) throw new HttpError(400, 'Receta inválida');
   }
 }
 
@@ -24,7 +102,7 @@ export async function listar() {
 
 export async function obtener(id) {
   const { rows: [menu] } = await query('SELECT * FROM menus WHERE id = $1', [id]);
-  if (!menu) throw new HttpError(404, 'Menú no encontrado');
+  if (!menu) throw new HttpError(404, 'Minuta no encontrada');
   const { rows: items } = await query(
     `SELECT mi.dia, mi.tiempo, mi.receta_id, r.nombre AS receta_nombre
      FROM menu_items mi JOIN recetas r ON r.id = mi.receta_id
@@ -34,26 +112,26 @@ export async function obtener(id) {
   return { ...menu, items };
 }
 
-export async function crear({ nombre = 'Menú semanal', dias = 5 }) {
-  validarMenu({ nombre, dias });
+export async function crear(datos) {
+  const c = configuracion({ nombre: 'Minuta', dias: 5, semanas: 1, tiempos: TIEMPOS_POR_DEFECTO, ...datos });
+  const columnas = Object.keys(c);
   const { rows: [menu] } = await query(
-    'INSERT INTO menus (nombre, dias) VALUES ($1, $2) RETURNING *',
-    [String(nombre).trim(), Number(dias)],
+    `INSERT INTO menus (${columnas.join(', ')}) VALUES (${columnas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING *`,
+    Object.values(c),
   );
   return { ...menu, items: [] };
 }
 
-/** Actualiza nombre/días y reemplaza el set completo de items del menú. */
-export async function actualizar(id, { nombre, dias, items = [] }) {
-  validarMenu({ nombre, dias });
-  validarItems(items);
+/** Actualiza los campos de configuración que vengan y, si viene "items", reemplaza todas las asignaciones. */
+export async function actualizar(id, { items, ...datos }) {
+  const c = configuracion(datos);
+  if (items !== undefined) validarItems(items);
   await withTransaction(async (db) => {
-    const { rowCount } = await db.query(
-      `UPDATE menus SET nombre = COALESCE($2, nombre), dias = COALESCE($3, dias), actualizado_en = now()
-       WHERE id = $1`,
-      [id, nombre ?? null, dias ?? null],
-    );
-    if (!rowCount) throw new HttpError(404, 'Menú no encontrado');
+    const columnas = Object.keys(c);
+    const asignar = columnas.map((col, i) => `${col} = $${i + 2}`).concat('actualizado_en = now()').join(', ');
+    const { rowCount } = await db.query(`UPDATE menus SET ${asignar} WHERE id = $1`, [id, ...Object.values(c)]);
+    if (!rowCount) throw new HttpError(404, 'Minuta no encontrada');
+    if (items === undefined) return;
     await db.query('DELETE FROM menu_items WHERE menu_id = $1', [id]);
     for (const it of items) {
       await db.query(
@@ -67,5 +145,5 @@ export async function actualizar(id, { nombre, dias, items = [] }) {
 
 export async function eliminar(id) {
   const { rowCount } = await query('DELETE FROM menus WHERE id = $1', [id]);
-  if (!rowCount) throw new HttpError(404, 'Menú no encontrado');
+  if (!rowCount) throw new HttpError(404, 'Minuta no encontrada');
 }

@@ -21,3 +21,22 @@ export function formatoDuracion(segundos) {
   if (min < 60) return `~${min} min`;
   return `~${Math.floor(min / 60)} h ${min % 60} min`;
 }
+
+/** Estación del año en Chile para una fecha 'AAAA-MM-DD' (cambia cerca del día 21). */
+export function estacion(fechaIso) {
+  if (!fechaIso) return null;
+  const [, mes, dia] = fechaIso.split('-').map(Number);
+  const md = mes * 100 + dia;
+  if (md >= 1221 || md <= 320) return 'Verano';
+  if (md <= 620) return 'Otoño';
+  if (md <= 922) return 'Invierno';
+  return 'Primavera';
+}
+
+/** Fecha del día "i" de la semana "semana", contando desde el lunes de la semana de inicio. */
+export function fechaDelDia(fechaIso, semana, i) {
+  if (!fechaIso) return null;
+  const d = new Date(`${fechaIso}T00:00:00`);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + semana * 7 + i);
+  return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'numeric' });
+}

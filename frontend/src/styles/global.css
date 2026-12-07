@@ -175,6 +175,7 @@ input[type='number'] { font: inherit; color: var(--ink); background: var(--surfa
 .tabla-edicion td { padding: 0.3rem 0.4rem; }
 .tabla-edicion input { padding: 0.35rem 0.5rem; }
 .obligatorio { color: var(--warn); }
+.opcion { display: inline-flex; gap: 0.35rem; align-items: center; white-space: nowrap; font-weight: 400; }
 .lista-errores { margin: 0.4rem 0 0; padding-left: 1.2rem; font-weight: 400; }
 .acciones-form { justify-content: flex-end; }
 .col-check { width: 2.25rem; text-align: center; }

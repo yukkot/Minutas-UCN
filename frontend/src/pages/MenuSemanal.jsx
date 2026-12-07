@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client.js';
+import FormConfiguracion from '../components/FormConfiguracion.jsx';
 import Mensaje from '../components/Mensaje.jsx';
-import { DIAS, TIEMPOS } from '../constants.js';
-import { kcal } from '../utils.js';
+import Modal from '../components/Modal.jsx';
+import { DIAS, DIAS_SERVICIO, TIEMPOS } from '../constants.js';
+import { fechaDelDia, kcal } from '../utils.js';
 
 /** "Recetas Cliente" -> "RC" */
 const iniciales = (nombre) => nombre.split(/\s+/).filter(Boolean).map((p) => p[0].toUpperCase()).join('');
@@ -11,18 +13,35 @@ const clave = (dia, tiempo) => `${dia}-${tiempo}`;
 
 // items del backend [{dia, tiempo, receta_id}] <-> objeto { "0-almuerzo": 3 }
 const aMapa = (items) => Object.fromEntries(items.map((i) => [clave(i.dia, i.tiempo), i.receta_id]));
-const aItems = (mapa, dias) =>
+// Solo guarda lo que cabe en la configuración actual (días y tiempos elegidos)
+const aItems = (mapa, totalDias, tiempos) =>
   Object.entries(mapa)
     .map(([k, receta_id]) => {
       const [dia, tiempo] = k.split('-');
       return { dia: Number(dia), tiempo, receta_id };
     })
-    .filter((i) => i.dia < dias);
+    .filter((i) => i.dia < totalDias && tiempos.includes(i.tiempo));
+
+const totalDias = (m) => m.dias * m.semanas;
+const idsTiempos = (m) => m.tiempos.map((t) => t.id);
+
+/** Resumen de una línea: "Minera · 2500 kcal · 4 semanas · Lunes a sábado" */
+function resumen(m) {
+  const partes = [
+    m.servicio,
+    m.kcal && `${Number(m.kcal)} kcal`,
+    `${m.semanas} ${m.semanas === 1 ? 'semana' : 'semanas'}`,
+    DIAS_SERVICIO.find((d) => d.valor === m.dias)?.nombre,
+  ];
+  return partes.filter(Boolean).join(' · ');
+}
 
 export default function MenuSemanal() {
   const [recetas, setRecetas] = useState([]);
   const [menus, setMenus] = useState([]);
-  const [menu, setMenu] = useState(null); // { id, nombre, dias, asignaciones }
+  const [menu, setMenu] = useState(null); // minuta abierta + asignaciones
+  const [semana, setSemana] = useState(0);
+  const [config, setConfig] = useState(null); // null: cerrado; { minuta } nueva (null) o existente
   const [cambios, setCambios] = useState(false);
   const [mensaje, setMensaje] = useState(null);
 
@@ -41,25 +60,42 @@ export default function MenuSemanal() {
 
   const porId = useMemo(() => Object.fromEntries(recetas.map((r) => [r.id, r])), [recetas]);
 
-  async function abrir(id) {
-    const m = await api.menus.obtener(id);
-    setMenu({ id: m.id, nombre: m.nombre, dias: m.dias, asignaciones: aMapa(m.items) });
+  function mostrar(m) {
+    setMenu({ ...m, asignaciones: aMapa(m.items) });
+    setSemana(0);
     setCambios(false);
   }
 
-  async function crear() {
-    const m = await api.menus.crear({ nombre: `Menú ${new Date().toLocaleDateString('es-CL')}`, dias: 5 });
-    setMenus((prev) => [m, ...prev]);
-    setMenu({ id: m.id, nombre: m.nombre, dias: m.dias, asignaciones: {} });
+  async function abrir(id) {
+    mostrar(await api.menus.obtener(id));
+  }
+
+  /** Guarda la configuración: crea la minuta si es nueva o la actualiza conservando lo asignado. */
+  async function guardarConfiguracion(datos) {
+    if (!config.minuta) {
+      const m = await api.menus.crear(datos);
+      setMenus((prev) => [m, ...prev]);
+      mostrar(m);
+      setMensaje({ texto: `Minuta “${m.nombre}” creada.` });
+    } else {
+      const nuevos = { ...menu, ...datos };
+      const m = await api.menus.actualizar(menu.id, {
+        ...datos, items: aItems(menu.asignaciones, totalDias(nuevos), idsTiempos(nuevos)),
+      });
+      setMenus((prev) => prev.map((x) => (x.id === m.id ? m : x)));
+      mostrar(m);
+      setMensaje({ texto: 'Configuración guardada.' });
+    }
+    setConfig(null);
   }
 
   async function eliminarMenu() {
-    if (!window.confirm(`¿Eliminar el menú “${menu.nombre}”? Esta acción no se puede deshacer.`)) return;
+    if (!window.confirm(`¿Eliminar la minuta “${menu.nombre}”? Esta acción no se puede deshacer.`)) return;
     try {
       await api.menus.eliminar(menu.id);
       const restantes = menus.filter((m) => m.id !== menu.id);
       setMenus(restantes);
-      setMensaje({ texto: `Menú “${menu.nombre}” eliminado.` });
+      setMensaje({ texto: `Minuta “${menu.nombre}” eliminada.` });
       if (restantes.length) await abrir(restantes[0].id);
       else setMenu(null);
     } catch (e) {
@@ -69,44 +105,39 @@ export default function MenuSemanal() {
 
   async function guardar() {
     try {
-      await api.menus.actualizar(menu.id, {
-        nombre: menu.nombre,
-        dias: menu.dias,
-        items: aItems(menu.asignaciones, menu.dias),
-      });
+      await api.menus.actualizar(menu.id, { items: aItems(menu.asignaciones, totalDias(menu), idsTiempos(menu)) });
       setCambios(false);
-      setMenus((prev) => prev.map((m) => (m.id === menu.id ? { ...m, nombre: menu.nombre, dias: menu.dias } : m)));
-      setMensaje({ texto: 'Menú guardado.' });
+      setMensaje({ texto: 'Minuta guardada.' });
     } catch (e) {
       setMensaje({ error: true, texto: e.message });
     }
   }
 
-  const editar = (parcial) => { setMenu((m) => ({ ...m, ...parcial })); setCambios(true); setMensaje(null); };
+  const editar = (asignaciones) => { setMenu((m) => ({ ...m, asignaciones })); setCambios(true); setMensaje(null); };
 
   function asignar(dia, tiempo, valor) {
     const asignaciones = { ...menu.asignaciones };
     if (valor === '') delete asignaciones[clave(dia, tiempo)];
     else asignaciones[clave(dia, tiempo)] = Number(valor);
-    editar({ asignaciones });
+    editar(asignaciones);
   }
 
   function alAzar() {
     const asignaciones = {};
-    for (let d = 0; d < menu.dias; d++) {
-      for (const t of TIEMPOS) {
-        const delTiempo = recetas.filter((r) => r.tipo === t.id);
+    for (let d = 0; d < totalDias(menu); d++) {
+      for (const id of idsTiempos(menu)) {
+        const delTiempo = recetas.filter((r) => r.tipo === id);
         const pool = delTiempo.length ? delTiempo : recetas;
-        asignaciones[clave(d, t.id)] = pool[Math.floor(Math.random() * pool.length)].id;
+        asignaciones[clave(d, id)] = pool[Math.floor(Math.random() * pool.length)].id;
       }
     }
-    editar({ asignaciones });
+    editar(asignaciones);
   }
 
   function totalDia(dia) {
     let suma = 0, asignados = 0, hayKcal = false;
-    for (const t of TIEMPOS) {
-      const r = porId[menu.asignaciones[clave(dia, t.id)]];
+    for (const id of idsTiempos(menu)) {
+      const r = porId[menu.asignaciones[clave(dia, id)]];
       if (!r) continue;
       asignados++;
       const k = kcal(r);
@@ -115,72 +146,82 @@ export default function MenuSemanal() {
     return { suma, asignados, hayKcal };
   }
 
+  const modal = (
+    <Modal
+      abierto={Boolean(config)} ancho="ancho" onCerrar={() => setConfig(null)}
+      titulo={config?.minuta ? 'Configuración de la minuta' : 'Nueva minuta'}
+    >
+      {config && <FormConfiguracion minuta={config.minuta} onGuardar={guardarConfiguracion} onCancelar={() => setConfig(null)} />}
+    </Modal>
+  );
+
   if (!recetas.length) {
     return (
       <section>
         <h1>Planificar minuta</h1>
         <Mensaje mensaje={mensaje} />
-        <div className="empty">Primero carga recetas desde “Cargar datos” para armar el menú.</div>
+        <div className="empty">Primero carga recetas desde “Cargar datos” para armar la minuta.</div>
       </section>
     );
   }
 
+  // Días de la semana que se está viendo: índice global = semana × días por semana + i
+  const diasSemana = menu ? DIAS.slice(0, menu.dias).map((nombre, i) => ({
+    nombre, indice: semana * menu.dias + i, fecha: fechaDelDia(menu.fecha_inicio, semana, i),
+  })) : [];
+  const tiemposMenu = menu ? menu.tiempos.map((t) => TIEMPOS.find((x) => x.id === t.id)) : [];
+
   return (
     <section>
       <h1>Planificar minuta</h1>
-      <p className="lead">
-        Asigna una receta a cada tiempo de comida. Si las recetas tienen una columna de calorías, se suman por día.
-      </p>
 
       <div className="row mb">
         <label>
-          Menú{' '}
+          Minuta{' '}
           <select value={menu?.id ?? ''} onChange={(e) => abrir(Number(e.target.value))} disabled={!menus.length}>
-            {!menus.length && <option value="">Sin menús</option>}
+            {!menus.length && <option value="">Sin minutas</option>}
             {menus.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
           </select>
         </label>
-        <button className="btn" onClick={crear}>Nuevo menú</button>
-        {menu && <button className="btn danger" onClick={eliminarMenu}>Eliminar menú</button>}
+        <button className="btn" onClick={() => setConfig({ minuta: null })}>Nueva minuta</button>
+        {menu && <button className="btn" onClick={() => setConfig({ minuta: menu })}>Configuración</button>}
+        {menu && <button className="btn danger" onClick={eliminarMenu}>Eliminar minuta</button>}
+        {menu && <span className="count">{resumen(menu)}</span>}
       </div>
       <Mensaje mensaje={mensaje} />
 
       {!menu ? (
-        <div className="empty">Crea un menú para empezar.</div>
+        <div className="empty">Crea una minuta para empezar.</div>
       ) : (
         <>
           <div className="row mb">
-            <label>
-              Nombre{' '}
-              <input type="text" value={menu.nombre} onChange={(e) => editar({ nombre: e.target.value })} />
-            </label>
-            <label>
-              Días{' '}
-              <select value={menu.dias} onChange={(e) => editar({ dias: Number(e.target.value) })}>
-                <option value={5}>Lunes a viernes</option>
-                <option value={7}>Semana completa</option>
-              </select>
-            </label>
+            {menu.semanas > 1 && (
+              <div className="row pager">
+                <button className="btn btn-sm" disabled={semana === 0} onClick={() => setSemana(semana - 1)}>Anterior</button>
+                <span>Semana {semana + 1} de {menu.semanas}</span>
+                <button className="btn btn-sm" disabled={semana === menu.semanas - 1} onClick={() => setSemana(semana + 1)}>Siguiente</button>
+              </div>
+            )}
             <button className="btn" onClick={alAzar}>Rellenar al azar</button>
-            <button className="btn danger" onClick={() => editar({ asignaciones: {} })}>Vaciar</button>
+            <button className="btn danger" onClick={() => editar({})}>Vaciar</button>
             <button className="btn primary" onClick={guardar} disabled={!cambios}>
-              {cambios ? 'Guardar menú' : 'Guardado'}
+              {cambios ? 'Guardar minuta' : 'Guardado'}
             </button>
           </div>
 
           <div className="scroll">
             <div className="week" style={{ '--days': menu.dias }}>
               <div className="hd" />
-              {DIAS.slice(0, menu.dias).map((d) => <div key={d} className="hd">{d}</div>)}
+              {diasSemana.map((d) => <div key={d.indice} className="hd">{d.nombre}{d.fecha && ` ${d.fecha}`}</div>)}
 
-              {TIEMPOS.map((t) => (
+              {tiemposMenu.map((t) => (
                 <Fila key={t.id} etiqueta={t.nombre}>
-                  {DIAS.slice(0, menu.dias).map((d, i) => (
-                    <div key={d}>
+                  {diasSemana.map((d) => (
+                    <div key={d.indice}>
                       <select
-                        aria-label={`${t.nombre} ${d}`}
-                        value={menu.asignaciones[clave(i, t.id)] ?? ''}
-                        onChange={(e) => asignar(i, t.id, e.target.value)}
+                        aria-label={`${t.nombre} ${d.nombre}`}
+                        value={menu.asignaciones[clave(d.indice, t.id)] ?? ''}
+                        onChange={(e) => asignar(d.indice, t.id, e.target.value)}
                       >
                         <option value="">—</option>
                         {recetas.map((r) => <option key={r.id} value={r.id}>{r.nombre}{r.lista_nombre ? ` [${iniciales(r.lista_nombre)}]` : ''}</option>)}
@@ -191,12 +232,12 @@ export default function MenuSemanal() {
               ))}
 
               <Fila etiqueta="Total">
-                {DIAS.slice(0, menu.dias).map((d, i) => {
-                  const { suma, asignados, hayKcal } = totalDia(i);
+                {diasSemana.map((d) => {
+                  const { suma, asignados, hayKcal } = totalDia(d.indice);
                   return (
-                    <div key={d} className="tot">
+                    <div key={d.indice} className="tot">
                       {hayKcal && <><b>{Math.round(suma)} kcal</b><br /></>}
-                      {asignados} de {TIEMPOS.length} tiempos
+                      {asignados} de {tiemposMenu.length} tiempos
                     </div>
                   );
                 })}
@@ -205,6 +246,7 @@ export default function MenuSemanal() {
           </div>
         </>
       )}
+      {modal}
     </section>
   );
 }

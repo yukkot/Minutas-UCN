@@ -1,6 +1,9 @@
 import pg from 'pg';
 import { env } from '../config/env.js';
 
+// Las fechas (DATE) llegan como texto 'AAAA-MM-DD', sin convertir a hora local
+pg.types.setTypeParser(pg.types.builtins.DATE, (valor) => valor);
+
 export const pool = new pg.Pool({ connectionString: env.databaseUrl });
 
 export const query = (text, params) => pool.query(text, params);
