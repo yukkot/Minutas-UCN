@@ -86,5 +86,18 @@ export const api = {
     crear: (datos) => request('/menus', { method: 'POST', body: datos }),
     actualizar: (id, datos) => request(`/menus/${id}`, { method: 'PUT', body: datos }),
     eliminar: (id) => request(`/menus/${id}`, { method: 'DELETE' }),
+    /** reglas: [{ categoria_id, veces, limite, periodo }] */
+    guardarReglas: (id, reglas) => request(`/menus/${id}/reglas`, { method: 'PUT', body: { reglas } }),
+  },
+  categorias: {
+    listar: () => request('/categorias'),
+    /** -> { categorias: { receta_id: [id] }, corregidas, evitar: { receta_id: [palabra] } } */
+    asignaciones: (evitar) => request('/categorias/asignaciones', { params: { evitar } }),
+    crear: (datos) => request('/categorias', { method: 'POST', body: datos }),
+    actualizar: (id, datos) => request(`/categorias/${id}`, { method: 'PUT', body: datos }),
+    eliminar: (id) => request(`/categorias/${id}`, { method: 'DELETE' }),
+    /** incluida: true (está), false (no está) o null (según palabras clave) */
+    corregir: (id, recetaId, incluida) =>
+      request(`/categorias/${id}/correccion`, { method: 'PUT', body: { receta_id: recetaId, incluida } }),
   },
 };

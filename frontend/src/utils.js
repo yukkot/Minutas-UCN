@@ -33,10 +33,14 @@ export function estacion(fechaIso) {
   return 'Primavera';
 }
 
-/** Fecha del día "i" de la semana "semana", contando desde el lunes de la semana de inicio. */
-export function fechaDelDia(fechaIso, semana, i) {
+/** Fecha (Date) del día "i" de la semana "semana", contando desde el lunes de la semana de inicio. */
+export function fechaDe(fechaIso, semana, i) {
   if (!fechaIso) return null;
   const d = new Date(`${fechaIso}T00:00:00`);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + semana * 7 + i);
-  return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'numeric' });
+  return d;
 }
+
+/** Igual que fechaDe, como texto corto: "7-12" */
+export const fechaDelDia = (fechaIso, semana, i) =>
+  fechaDe(fechaIso, semana, i)?.toLocaleDateString('es-CL', { day: 'numeric', month: 'numeric' }) ?? null;

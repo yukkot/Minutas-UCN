@@ -5,6 +5,7 @@ import listasRoutes from './listas.routes.js';
 import ingredientesRoutes from './ingredientes.routes.js';
 import recetasRoutes from './recetas.routes.js';
 import menusRoutes from './menus.routes.js';
+import categoriasRoutes from './categorias.routes.js';
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use('/listas', listasRoutes);
 router.use('/ingredientes', ingredientesRoutes);
 router.use('/recetas', recetasRoutes);
 router.use('/menus', menusRoutes);
+router.use('/categorias', categoriasRoutes);
 
 export default router;

@@ -16,6 +16,10 @@ export async function actualizar(req, res) {
   res.json(await service.actualizar(Number(req.params.id), req.body ?? {}));
 }
 
+export async function guardarReglas(req, res) {
+  res.json(await service.guardarReglas(Number(req.params.id), req.body?.reglas));
+}
+
 export async function eliminar(req, res) {
   await service.eliminar(Number(req.params.id));
   res.status(204).end();

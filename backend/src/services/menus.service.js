@@ -91,6 +91,8 @@ function validarItems(items) {
   for (const it of items) {
     if (!Number.isInteger(it.dia) || it.dia < 0 || it.dia >= MAX_DIAS) throw new HttpError(400, 'Día inválido');
     if (!TIEMPOS.includes(it.tiempo)) throw new HttpError(400, 'Tiempo de comida inválido');
+    if (!COMPONENTES[it.tiempo].includes(it.componente)) throw new HttpError(400, 'Componente inválido');
+    if (!Number.isInteger(it.opcion) || it.opcion < 1 || it.opcion > 4) throw new HttpError(400, 'Opción inválida');
     if (!Number.isInteger(it.receta_id)) throw new HttpError(400, 'Receta inválida');
   }
 }
@@ -104,12 +106,15 @@ export async function obtener(id) {
   const { rows: [menu] } = await query('SELECT * FROM menus WHERE id = $1', [id]);
   if (!menu) throw new HttpError(404, 'Minuta no encontrada');
   const { rows: items } = await query(
-    `SELECT mi.dia, mi.tiempo, mi.receta_id, r.nombre AS receta_nombre
+    `SELECT mi.dia, mi.tiempo, mi.componente, mi.opcion, mi.receta_id, r.nombre AS receta_nombre
      FROM menu_items mi JOIN recetas r ON r.id = mi.receta_id
      WHERE mi.menu_id = $1 ORDER BY mi.dia`,
     [id],
   );
-  return { ...menu, items };
+  const { rows: reglas } = await query(
+    'SELECT categoria_id, veces, limite, periodo FROM menu_reglas WHERE menu_id = $1', [id],
+  );
+  return { ...menu, items, reglas };
 }
 
 export async function crear(datos) {
@@ -119,7 +124,7 @@ export async function crear(datos) {
     `INSERT INTO menus (${columnas.join(', ')}) VALUES (${columnas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING *`,
     Object.values(c),
   );
-  return { ...menu, items: [] };
+  return { ...menu, items: [], reglas: [] };
 }
 
 /** Actualiza los campos de configuración que vengan y, si viene "items", reemplaza todas las asignaciones. */
@@ -135,8 +140,31 @@ export async function actualizar(id, { items, ...datos }) {
     await db.query('DELETE FROM menu_items WHERE menu_id = $1', [id]);
     for (const it of items) {
       await db.query(
-        'INSERT INTO menu_items (menu_id, dia, tiempo, receta_id) VALUES ($1, $2, $3, $4)',
-        [id, it.dia, it.tiempo, it.receta_id],
+        'INSERT INTO menu_items (menu_id, dia, tiempo, componente, opcion, receta_id) VALUES ($1, $2, $3, $4, $5, $6)',
+        [id, it.dia, it.tiempo, it.componente, it.opcion, it.receta_id],
+      );
+    }
+  });
+  return obtener(id);
+}
+
+/** Reemplaza las reglas de frecuencia de la minuta: [{ categoria_id, veces, limite, periodo }] */
+export async function guardarReglas(id, reglas) {
+  if (!Array.isArray(reglas)) throw new HttpError(400, '"reglas" debe ser un arreglo');
+  for (const r of reglas) {
+    if (!Number.isInteger(r.categoria_id)) throw new HttpError(400, 'Categoría inválida');
+    if (!Number.isInteger(r.veces) || r.veces < 0) throw new HttpError(400, 'Las veces deben ser un entero desde 0');
+    if (!['min', 'max'].includes(r.limite)) throw new HttpError(400, 'El límite debe ser mín o máx');
+    if (!['semana', 'mes'].includes(r.periodo)) throw new HttpError(400, 'El período debe ser semana o mes');
+  }
+  await withTransaction(async (db) => {
+    const { rowCount } = await db.query('UPDATE menus SET actualizado_en = now() WHERE id = $1', [id]);
+    if (!rowCount) throw new HttpError(404, 'Minuta no encontrada');
+    await db.query('DELETE FROM menu_reglas WHERE menu_id = $1', [id]);
+    for (const r of reglas) {
+      await db.query(
+        'INSERT INTO menu_reglas (menu_id, categoria_id, veces, limite, periodo) VALUES ($1, $2, $3, $4, $5)',
+        [id, r.categoria_id, r.veces, r.limite, r.periodo],
       );
     }
   });

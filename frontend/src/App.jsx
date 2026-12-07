@@ -3,11 +3,13 @@ import CargarDatos from './pages/CargarDatos.jsx';
 import Ingredientes from './pages/Ingredientes.jsx';
 import Recetas from './pages/Recetas.jsx';
 import MenuSemanal from './pages/MenuSemanal.jsx';
+import Categorias from './pages/Categorias.jsx';
 
 const SECCIONES = [
   { ruta: '/cargar', nombre: 'Cargar datos' },
   { ruta: '/ingredientes', nombre: 'Ingredientes' },
   { ruta: '/recetas', nombre: 'Recetas' },
+  { ruta: '/categorias', nombre: 'Categorías' },
   { ruta: '/menu', nombre: 'Minuta' },
 ];
 
@@ -30,6 +32,7 @@ export default function App() {
           <Route path="/cargar" element={<CargarDatos />} />
           <Route path="/ingredientes" element={<Ingredientes />} />
           <Route path="/recetas" element={<Recetas />} />
+          <Route path="/categorias" element={<Categorias />} />
           <Route path="/menu" element={<MenuSemanal />} />
           <Route path="*" element={<p className="empty">Página no encontrada.</p>} />
         </Routes>
