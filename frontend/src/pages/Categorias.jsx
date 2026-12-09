@@ -10,7 +10,7 @@ import { COMPONENTES } from '../constants.js';
 const BUSCAR_EN = { nombre: 'Nombre', ingredientes: 'Ingredientes', ambos: 'Ambos' };
 
 const filaCategoria = (c) => ({
-  Componente: COMPONENTES[c.componente],
+  Componentes: c.componentes.map((x) => COMPONENTES[x]).join(', '),
   Categoría: c.nombre,
   'Palabras clave': c.palabras.join(', '),
   Excluir: c.excluir.join(', '),

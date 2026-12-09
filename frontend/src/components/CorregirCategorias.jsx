@@ -4,11 +4,11 @@ import ErroresFormulario from './ErroresFormulario.jsx';
 
 /**
  * Corrige a mano en qué categorías está una receta (solo las del componente donde se puso).
- * Cada cambio se guarda al tiro y queda para todas las minutas.
+ * Cada cambio se guarda al tiro y queda para todas las minutas. onCambio(categoriaId, valor) actualiza la pantalla.
  */
 export default function CorregirCategorias({ receta, componente, categorias, asignaciones, onCambio }) {
   const [error, setError] = useState(null);
-  const delComponente = categorias.filter((c) => c.componente === componente);
+  const delComponente = categorias.filter((c) => c.componentes.includes(componente));
   const actuales = new Set(asignaciones.categorias[receta.id] ?? []);
   const corregidas = asignaciones.corregidas[receta.id] ?? {};
 
@@ -16,7 +16,7 @@ export default function CorregirCategorias({ receta, componente, categorias, asi
     setError(null);
     try {
       await api.categorias.corregir(categoriaId, receta.id, valor);
-      await onCambio();
+      await onCambio(categoriaId, valor);
     } catch (err) {
       setError(err);
     }

@@ -6,15 +6,14 @@ import FormConfiguracion from '../components/FormConfiguracion.jsx';
 import FormReglas from '../components/FormReglas.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Modal from '../components/Modal.jsx';
+import Nutrientes from '../components/Nutrientes.jsx';
+import SelectorReceta from '../components/SelectorReceta.jsx';
 import { COMPONENTES, DIAS, DIAS_SERVICIO, TIEMPOS } from '../constants.js';
-import { evaluar } from '../evaluacion.js';
+import { clave, evaluar } from '../evaluacion.js';
+import { completar } from '../generador.js';
 import { fechaDelDia, kcal } from '../utils.js';
 
-/** "Recetas Cliente" -> "RC" */
-const iniciales = (nombre) => nombre.split(/\s+/).filter(Boolean).map((p) => p[0].toUpperCase()).join('');
-
-// Cada casilla: día | tiempo | componente | opción
-const clave = (dia, tiempo, componente, opcion) => `${dia}|${tiempo}|${componente}|${opcion}`;
+// Cada casilla se guarda con la clave día | tiempo | componente | opción (ver evaluacion.js)
 const aMapa = (items) => Object.fromEntries(items.map((i) => [clave(i.dia, i.tiempo, i.componente, i.opcion), i.receta_id]));
 const aItems = (mapa) => Object.entries(mapa).map(([k, receta_id]) => {
   const [dia, tiempo, componente, opcion] = k.split('|');
@@ -23,11 +22,11 @@ const aItems = (mapa) => Object.entries(mapa).map(([k, receta_id]) => {
 
 const totalDias = (m) => m.dias * m.semanas;
 
-/** Filas de la grilla: una por componente de cada tiempo; el plato principal se repite por opción. */
+/** Filas de la grilla: una por componente de cada tiempo; el plato principal se repite por opción y la entrada por cantidad. */
 function filasDe(m) {
   const variosTiempos = m.tiempos.length > 1;
   return m.tiempos.flatMap((t) => t.componentes.flatMap((componente) => {
-    const opciones = componente === 'principal' ? m.opciones : 1;
+    const opciones = componente === 'principal' ? (t.opciones ?? m.opciones) : componente === 'entrada' ? m.entradas : 1;
     return Array.from({ length: opciones }, (_, k) => {
       const nombre = `${COMPONENTES[componente]}${opciones > 1 ? ` ${k + 1}` : ''}`;
       const tiempo = TIEMPOS.find((x) => x.id === t.id).nombre;
@@ -68,6 +67,7 @@ export default function MenuSemanal() {
   const [cambios, setCambios] = useState(false);
   const [mensaje, setMensaje] = useState(null);
   const [cargando, setCargando] = useState(true);
+  const [vista, setVista] = useState('grilla'); // 'grilla' (fase 2) o 'nutrientes' (fase 3)
 
   useEffect(() => {
     (async () => {
@@ -95,6 +95,35 @@ export default function MenuSemanal() {
 
   const porId = useMemo(() => Object.fromEntries(recetas.map((r) => [r.id, r])), [recetas]);
   const nombreCategoria = useMemo(() => Object.fromEntries(categorias.map((c) => [c.id, c])), [categorias]);
+
+  // Recetas sugeridas por componente: las que tienen alguna categoría de ese componente
+  const sugeridas = useMemo(() => {
+    const mapa = {};
+    for (const [recetaId, ids] of Object.entries(asignaciones.categorias)) {
+      for (const id of ids) {
+        const cat = nombreCategoria[id];
+        if (!cat || cat.buscar_en === 'ingredientes') continue; // aceite o sal no hacen que una receta sea "entrada"
+        for (const componente of cat.componentes) (mapa[componente] ??= new Set()).add(Number(recetaId));
+      }
+    }
+    return mapa;
+  }, [asignaciones, nombreCategoria]);
+  const SIN_SUGERIDAS = useMemo(() => new Set(), []);
+
+  /** Corrección manual: actualiza la pantalla sin volver a pedir todo (salvo al volver a las palabras clave). */
+  function aplicarCorreccion(recetaId, categoriaId, valor) {
+    if (valor === null) return cargarAsignaciones();
+    setAsignaciones((prev) => {
+      const actuales = new Set(prev.categorias[recetaId] ?? []);
+      if (valor) actuales.add(categoriaId); else actuales.delete(categoriaId);
+      return {
+        ...prev,
+        categorias: { ...prev.categorias, [recetaId]: [...actuales] },
+        corregidas: { ...prev.corregidas, [recetaId]: { ...(prev.corregidas[recetaId] ?? {}), [categoriaId]: valor } },
+      };
+    });
+    return undefined;
+  }
 
   function mostrar(m) {
     setMenu({ ...m, asignaciones: aMapa(m.items) });
@@ -155,6 +184,18 @@ export default function MenuSemanal() {
     }
   }
 
+  // Ctrl+S (o Cmd+S) guarda la minuta en vez de guardar la página del navegador
+  useEffect(() => {
+    const alPresionar = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (menu && cambios) guardar();
+      }
+    };
+    window.addEventListener('keydown', alPresionar);
+    return () => window.removeEventListener('keydown', alPresionar);
+  });
+
   const editar = (asignaciones_) => { setMenu((m) => ({ ...m, asignaciones: asignaciones_ })); setCambios(true); setMensaje(null); };
 
   function asignar(k, valor) {
@@ -166,12 +207,15 @@ export default function MenuSemanal() {
 
   const filas = menu ? filasDe(menu) : [];
 
-  function alAzar() {
-    const nuevas = {};
-    for (let d = 0; d < totalDias(menu); d++) {
-      for (const f of filas) nuevas[clave(d, f.tiempo, f.componente, f.opcion)] = recetas[Math.floor(Math.random() * recetas.length)].id;
-    }
-    editar(nuevas);
+  /** Llena las casillas vacías tratando de cumplir las reglas; las ya puestas se respetan. */
+  function completarAutomatico() {
+    const { asignadas, vacias } = completar({
+      menu, filas, asignadas: filtrar(menu.asignaciones, menu), recetas, categorias, asignaciones,
+    });
+    editar(asignadas);
+    setMensaje(vacias
+      ? { error: true, texto: `${vacias} casillas quedaron vacías: no hay recetas con categoría de ese componente que cumplan las reglas.` }
+      : { texto: 'Minuta completada. Revisa los avisos y guarda.' });
   }
 
   function totalDia(dia) {
@@ -194,7 +238,7 @@ export default function MenuSemanal() {
 
   /** Categorías reconocidas de la receta en esa casilla (solo las de su componente). */
   const etiquetas = (recetaId, componente) =>
-    (asignaciones.categorias[recetaId] ?? []).map((id) => nombreCategoria[id]).filter((c) => c?.componente === componente);
+    (asignaciones.categorias[recetaId] ?? []).map((id) => nombreCategoria[id]).filter((c) => c?.componentes.includes(componente));
 
   const ventana = modal && (
     <Modal
@@ -202,11 +246,11 @@ export default function MenuSemanal() {
       titulo={modal.tipo === 'config' ? (modal.minuta ? 'Configuración de la minuta' : 'Nueva minuta')
         : modal.tipo === 'reglas' ? 'Reglas de frecuencia' : 'Categorías de la receta'}
     >
-      {modal.tipo === 'config' && <FormConfiguracion minuta={modal.minuta} onGuardar={guardarConfiguracion} onCancelar={() => setModal(null)} />}
+      {modal.tipo === 'config' && <FormConfiguracion minuta={modal.minuta} plantillas={menus.filter((m) => m.es_plantilla)} onGuardar={guardarConfiguracion} onCancelar={() => setModal(null)} />}
       {modal.tipo === 'reglas' && <FormReglas menu={menu} categorias={categorias} onGuardar={guardarReglas} onCancelar={() => setModal(null)} />}
       {modal.tipo === 'corregir' && (
         <CorregirCategorias receta={modal.receta} componente={modal.componente} categorias={categorias}
-          asignaciones={asignaciones} onCambio={cargarAsignaciones} />
+          asignaciones={asignaciones} onCambio={(categoriaId, valor) => aplicarCorreccion(modal.receta.id, categoriaId, valor)} />
       )}
     </Modal>
   );
@@ -244,7 +288,7 @@ export default function MenuSemanal() {
           Minuta{' '}
           <select value={menu?.id ?? ''} onChange={(e) => abrir(Number(e.target.value))} disabled={!menus.length}>
             {!menus.length && <option value="">Sin minutas</option>}
-            {menus.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
+            {menus.map((m) => <option key={m.id} value={m.id}>{m.nombre}{m.es_plantilla ? ' (plantilla)' : ''}</option>)}
           </select>
         </label>
         <button className="btn" onClick={() => setModal({ tipo: 'config', minuta: null })}>Nueva minuta</button>
@@ -267,13 +311,22 @@ export default function MenuSemanal() {
                 <button className="btn btn-sm" disabled={semana === menu.semanas - 1} onClick={() => setSemana(semana + 1)}>Siguiente</button>
               </div>
             )}
-            <button className="btn" onClick={alAzar}>Rellenar al azar</button>
+            <div className="seg" role="radiogroup" aria-label="Vista">
+              <label><input type="radio" name="vista" checked={vista === 'grilla'} onChange={() => setVista('grilla')} />Grilla</label>
+              <label><input type="radio" name="vista" checked={vista === 'nutrientes'} onChange={() => setVista('nutrientes')} />Nutrientes</label>
+            </div>
+            <button className="btn" onClick={completarAutomatico}>Completar automáticamente</button>
             <button className="btn danger" onClick={() => editar({})}>Vaciar</button>
             <button className="btn primary" onClick={guardar} disabled={!cambios}>
               {cambios ? 'Guardar minuta' : 'Guardado'}
             </button>
           </div>
 
+          {vista === 'nutrientes' ? (
+            <div className="minuta-fase3">
+              <Nutrientes menu={menu} filas={filas} porId={porId} semana={semana} />
+            </div>
+          ) : (
           <div className="minuta-cuerpo">
             <div className="scroll">
               <div className="week" style={{ '--days': menu.dias }}>
@@ -288,10 +341,11 @@ export default function MenuSemanal() {
                       const cats = recetaId ? etiquetas(recetaId, f.componente) : [];
                       return (
                         <div key={d.indice}>
-                          <select aria-label={`${f.etiqueta} ${d.nombre}`} value={recetaId ?? ''} onChange={(e) => asignar(k, e.target.value)}>
-                            <option value="">—</option>
-                            {recetas.map((r) => <option key={r.id} value={r.id}>{r.nombre}{r.lista_nombre ? ` [${iniciales(r.lista_nombre)}]` : ''}</option>)}
-                          </select>
+                          <SelectorReceta
+                            valor={recetaId} recetas={recetas} porId={porId} etiqueta={`${f.etiqueta} ${d.nombre}`}
+                            sugeridas={sugeridas[f.componente] ?? SIN_SUGERIDAS} marcada={avisos.marcadas.has(k)}
+                            onElegir={(id) => asignar(k, id)}
+                          />
                           {recetaId && (
                             <button
                               type="button" className={`etiquetas${cats.length ? '' : ' sin'}`} title="Corregir categorías"
@@ -341,6 +395,7 @@ export default function MenuSemanal() {
               {avisos.sinCategoria > 0 && <p className="hint">{avisos.sinCategoria} platos sin categoría: no cuentan en las reglas.</p>}
             </aside>
           </div>
+          )}
         </>
       )}
       {ventana}

@@ -1,4 +1,5 @@
 import { query, withTransaction } from '../db/pool.js';
+import { recortarPlantilla } from './plantillas.recorte.js';
 import { HttpError } from '../utils/HttpError.js';
 
 // Tiempos de comida en el orden del día (manual, p. 9)
@@ -34,9 +35,11 @@ function validarTiempos(tiempos) {
     vistos.add(t.id);
     const porcentaje = vacio(t.porcentaje) ? null : Number(t.porcentaje);
     if (porcentaje !== null && !(porcentaje >= 0 && porcentaje <= 100)) throw new HttpError(400, `El % de ${t.id} debe estar entre 0 y 100`);
+    const opciones = t.opciones === undefined || t.opciones === null || t.opciones === '' ? 1 : Number(t.opciones);
+    if (!entero(opciones, 1, 3)) throw new HttpError(400, `Las opciones de plato principal de ${t.id} deben ser de 1 a 3`);
     const componentes = (t.componentes ?? []).filter((c) => COMPONENTES[t.id].includes(c));
     if (!componentes.length) throw new HttpError(400, `Elige al menos un componente para ${t.id}`);
-    return { id: t.id, porcentaje, componentes: COMPONENTES[t.id].filter((c) => componentes.includes(c)) };
+    return { id: t.id, porcentaje, opciones, componentes: COMPONENTES[t.id].filter((c) => componentes.includes(c)) };
   });
   return limpios.sort((a, b) => TIEMPOS.indexOf(a.id) - TIEMPOS.indexOf(b.id));
 }
@@ -65,9 +68,14 @@ function configuracion(datos) {
     if (!vacio(datos.kcal) && !(Number(datos.kcal) > 0)) throw new HttpError(400, 'Las kcal deben ser mayores que 0');
     c.kcal = vacio(datos.kcal) ? null : Number(datos.kcal);
   }
-  if (datos.tiempos !== undefined) c.tiempos = JSON.stringify(validarTiempos(datos.tiempos));
+  if (datos.tiempos !== undefined) {
+    const tiempos = validarTiempos(datos.tiempos);
+    c.tiempos = JSON.stringify(tiempos);
+    // "opciones" de la minuta = el máximo entre sus tiempos de comida (cada tiempo tiene las suyas)
+    c.opciones = Math.max(...tiempos.map((t) => t.opciones));
+  }
   if (datos.opciones !== undefined) {
-    if (!entero(datos.opciones, 1, 4)) throw new HttpError(400, 'Las opciones de plato principal deben ser de 1 a 4');
+    if (!entero(datos.opciones, 1, 3)) throw new HttpError(400, 'Las opciones de plato principal deben ser de 1 a 3');
     c.opciones = Number(datos.opciones);
   }
   if (datos.tipo_minuta !== undefined) {
@@ -82,6 +90,15 @@ function configuracion(datos) {
     if (!vacio(datos.zona) && !ZONAS.includes(datos.zona)) throw new HttpError(400, 'Zona inválida');
     c.zona = vacio(datos.zona) ? null : datos.zona;
   }
+  if (datos.entradas !== undefined) {
+    if (!entero(datos.entradas, 1, 2)) throw new HttpError(400, 'Las entradas por día deben ser 1 o 2');
+    c.entradas = Number(datos.entradas);
+  }
+  if (datos.dias_sin_repetir !== undefined) {
+    if (!entero(datos.dias_sin_repetir, 0, MAX_DIAS)) throw new HttpError(400, 'Los días sin repetir deben ser de 0 a 84');
+    c.dias_sin_repetir = Number(datos.dias_sin_repetir);
+  }
+  if (datos.es_plantilla !== undefined) c.es_plantilla = Boolean(datos.es_plantilla);
   if (datos.alergias !== undefined) c.alergias = vacio(datos.alergias) ? null : String(datos.alergias).trim();
   return c;
 }
@@ -117,14 +134,17 @@ export async function obtener(id) {
   return { ...menu, items, reglas };
 }
 
-export async function crear(datos) {
+/** Crea una minuta. Con plantilla_id, parte de los platos de esa plantilla (recortada). Las reglas no se copian. */
+export async function crear({ plantilla_id: plantillaId, ...datos }) {
   const c = configuracion({ nombre: 'Minuta', dias: 5, semanas: 1, tiempos: TIEMPOS_POR_DEFECTO, ...datos });
   const columnas = Object.keys(c);
   const { rows: [menu] } = await query(
     `INSERT INTO menus (${columnas.join(', ')}) VALUES (${columnas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING *`,
     Object.values(c),
   );
-  return { ...menu, items: [], reglas: [] };
+  if (plantillaId === undefined || plantillaId === null || plantillaId === '') return { ...menu, items: [], reglas: [] };
+  const plantilla = await obtener(Number(plantillaId));
+  return actualizar(menu.id, { items: recortarPlantilla(plantilla, menu) });
 }
 
 /** Actualiza los campos de configuración que vengan y, si viene "items", reemplaza todas las asignaciones. */

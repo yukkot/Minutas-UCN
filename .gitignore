@@ -9,6 +9,7 @@ dist/
 
 # Datos reales (Excel de trabajo). Guárdalos aquí para que nunca se suban.
 datos/
+!backend/src/datos/
 
 # Logs y sistema
 *.log

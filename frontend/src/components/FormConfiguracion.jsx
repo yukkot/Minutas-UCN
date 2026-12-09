@@ -7,7 +7,7 @@ const aTexto = (v) => (v === null || v === undefined ? '' : String(v));
 const OTRO = 'otro';
 
 /** Estado inicial del formulario a partir de una minuta guardada (o valores por defecto si es nueva). */
-function inicial(minuta) {
+function inicial(minuta, plantillas) {
   const servicio = minuta?.servicio ?? '';
   const conocido = !servicio || SERVICIOS.includes(servicio);
   const guardados = Object.fromEntries((minuta?.tiempos ?? []).map((t) => [t.id, t]));
@@ -26,7 +26,9 @@ function inicial(minuta) {
         componentes: g ? g.componentes : t.porDefecto,
       }];
     })),
-    opciones: aTexto(minuta?.opciones ?? 1),
+    opciones: aTexto(Math.min(minuta?.opciones ?? 1, 3)),
+    entradas: aTexto(minuta?.entradas ?? 1),
+    dias_sin_repetir: aTexto(minuta?.dias_sin_repetir ?? 5),
     fecha_inicio: minuta?.fecha_inicio ?? '',
     semanas: aTexto(minuta?.semanas ?? 1),
     dias: aTexto(minuta?.dias ?? 5),
@@ -34,12 +36,14 @@ function inicial(minuta) {
     ciclo_dias: aTexto(minuta?.ciclo_dias),
     zona: minuta?.zona ?? '',
     alergias: minuta?.alergias ?? '',
+    es_plantilla: minuta?.es_plantilla ?? false,
+    plantilla_id: minuta ? '' : String(plantillas[0]?.id ?? ''),
   };
 }
 
 /** Configuración de la minuta antes de planificar (pasos 1 a 5 del manual). Solo nombre y días son obligatorios. */
-export default function FormConfiguracion({ minuta, onGuardar, onCancelar }) {
-  const [datos, setDatos] = useState(() => inicial(minuta));
+export default function FormConfiguracion({ minuta, plantillas = [], onGuardar, onCancelar }) {
+  const [datos, setDatos] = useState(() => inicial(minuta, plantillas));
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(false);
 
@@ -70,8 +74,10 @@ export default function FormConfiguracion({ minuta, onGuardar, onCancelar }) {
         kcal: datos.kcal,
         tiempos: elegidos.map((t) => ({
           id: t.id, porcentaje: datos.tiempos[t.id].porcentaje, componentes: datos.tiempos[t.id].componentes,
+          opciones: Number(datos.opciones),
         })),
-        opciones: Number(datos.opciones),
+        entradas: Number(datos.entradas),
+        dias_sin_repetir: Number(datos.dias_sin_repetir),
         fecha_inicio: datos.fecha_inicio,
         semanas: Number(datos.semanas),
         dias: Number(datos.dias),
@@ -79,6 +85,8 @@ export default function FormConfiguracion({ minuta, onGuardar, onCancelar }) {
         ciclo_dias: datos.tipo_minuta === 'ciclica' ? datos.ciclo_dias : '',
         zona: datos.zona,
         alergias: datos.alergias,
+        es_plantilla: datos.es_plantilla,
+        ...(minuta ? {} : { plantilla_id: datos.plantilla_id }),
       });
     } catch (err) {
       setError(err);
@@ -93,6 +101,18 @@ export default function FormConfiguracion({ minuta, onGuardar, onCancelar }) {
       <div className="grid-campos">
         <label className="campo campo-ancho"><span>Nombre {obligatorio}</span>
           <input type="text" value={datos.nombre} onChange={cambiar('nombre')} required maxLength={120} />
+        </label>
+        {!minuta && (
+          <label className="campo"><span>Partir de plantilla</span>
+            <select value={datos.plantilla_id} onChange={cambiar('plantilla_id')}>
+              <option value="">Minuta vacía</option>
+              {plantillas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="campo"><span>Es plantilla</span>
+          <input type="checkbox" checked={datos.es_plantilla}
+            onChange={(e) => setDatos((d) => ({ ...d, es_plantilla: e.target.checked }))} />
         </label>
         <label className="campo"><span>Servicio</span>
           <select value={datos.servicio} onChange={cambiar('servicio')}>
@@ -152,7 +172,10 @@ export default function FormConfiguracion({ minuta, onGuardar, onCancelar }) {
         <p className="hint mt">Los % suman {sumaPorcentajes}%.</p>
       )}
 
-      <h3>Días</h3>
+      <h3>
+        Días{' '}
+        <span className="count">· {totalDias} días de servicio{datos.fecha_inicio && ` · ${estacion(datos.fecha_inicio)}`}</span>
+      </h3>
       <div className="grid-campos">
         <label className="campo"><span>Fecha de inicio</span>
           <input type="date" value={datos.fecha_inicio} onChange={cambiar('fecha_inicio')} />
@@ -167,13 +190,18 @@ export default function FormConfiguracion({ minuta, onGuardar, onCancelar }) {
         </label>
         <label className="campo"><span>Opciones de plato principal</span>
           <select value={datos.opciones} onChange={cambiar('opciones')}>
-            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+            {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
+        <label className="campo"><span>Entradas por día</span>
+          <select value={datos.entradas} onChange={cambiar('entradas')}>
+            {[1, 2].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
+        <label className="campo"><span>Días sin repetir plato (0 = no revisar)</span>
+          <input type="number" min="0" max="84" step="1" value={datos.dias_sin_repetir} onChange={cambiar('dias_sin_repetir')} required />
+        </label>
       </div>
-      <p className="hint mt">
-        {totalDias} días de servicio{datos.fecha_inicio && ` · ${estacion(datos.fecha_inicio)}`}
-      </p>
 
       <h3>Tipo de minuta</h3>
       <div className="grid-campos">

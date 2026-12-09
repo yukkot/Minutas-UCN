@@ -1,0 +1,3011 @@
+{
+ "nombre": "Plantilla base (ejemplo del cliente)",
+ "configuracion": {
+  "servicio": "Escolar",
+  "dias": 7,
+  "semanas": 5,
+  "entradas": 2,
+  "dias_sin_repetir": 5,
+  "tipo_minuta": "ciclica",
+  "tiempos": [
+   {
+    "id": "desayuno",
+    "porcentaje": 20,
+    "opciones": 1,
+    "componentes": [
+     "porcion_liquida",
+     "porcion_solida"
+    ]
+   },
+   {
+    "id": "almuerzo",
+    "porcentaje": 40,
+    "opciones": 1,
+    "componentes": [
+     "entrada",
+     "principal",
+     "acompanamiento",
+     "postre",
+     "bebestible"
+    ]
+   }
+  ]
+ },
+ "items": [
+  {
+   "dia": 0,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.02.0033",
+   "receta": "QUIFAROS"
+  },
+  {
+   "dia": 0,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 0,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 0,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 0,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 0,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.09.00.0012",
+   "receta": "FILETILLO DE POLLO ASADO C&CH"
+  },
+  {
+   "dia": 0,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 0,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.16.01.0042",
+   "receta": "SAND COMP - HUEVO REVUELTO"
+  },
+  {
+   "dia": 1,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0051",
+   "receta": "PAPAS MAYO"
+  },
+  {
+   "dia": 1,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 1,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 1,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 1,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.02.01.0000",
+   "receta": "FRUTA - COMPOTA DE MANZANA"
+  },
+  {
+   "dia": 1,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.02.02.0075",
+   "receta": "AJI DE GALLINA"
+  },
+  {
+   "dia": 1,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "10.08.01.0000",
+   "receta": "CHOCOLATADA"
+  },
+  {
+   "dia": 1,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.03.01.0007",
+   "receta": "AVENA"
+  },
+  {
+   "dia": 2,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.05.0016",
+   "receta": "MOTE GUISADO"
+  },
+  {
+   "dia": 2,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 2,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 2,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 2,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 2,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.08.01.0002",
+   "receta": "POROTOS GRANADOS PILCO"
+  },
+  {
+   "dia": 2,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 2,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0002",
+   "receta": "FRUTA DURAZNO"
+  },
+  {
+   "dia": 3,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0010",
+   "receta": "PURE DE PAPAS"
+  },
+  {
+   "dia": 3,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 3,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 3,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 3,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "10.02.01.0002",
+   "receta": "YOGURT PLATANO"
+  },
+  {
+   "dia": 3,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.01.0011",
+   "receta": "PESCADO APANADO"
+  },
+  {
+   "dia": 3,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 3,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.05.01.0009",
+   "receta": "SAND ACOMP - TOMATE"
+  },
+  {
+   "dia": 4,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.02.0008",
+   "receta": "ESPIRALES AJILLO"
+  },
+  {
+   "dia": 4,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 4,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0001",
+   "receta": "ENS - PEPINO"
+  },
+  {
+   "dia": 4,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 4,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 4,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.03.0051",
+   "receta": "LASAÑA DE VACUNO Y VERDURAS"
+  },
+  {
+   "dia": 4,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0004",
+   "receta": "LECHE - VAINILLA 1L"
+  },
+  {
+   "dia": 4,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0002",
+   "receta": "FRUTA DURAZNO"
+  },
+  {
+   "dia": 5,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.01.0017",
+   "receta": "ARROZ GRANEADO"
+  },
+  {
+   "dia": 5,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 5,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 5,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 5,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0008",
+   "receta": "MIX FRUTA FRESCA"
+  },
+  {
+   "dia": 5,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.07.01.0009",
+   "receta": "TORTILLA ESPAÑOLA"
+  },
+  {
+   "dia": 5,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 5,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.16.01.0042",
+   "receta": "SAND COMP - HUEVO REVUELTO"
+  },
+  {
+   "dia": 6,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0047",
+   "receta": "PAPAS A LA CREMA"
+  },
+  {
+   "dia": 6,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 6,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 6,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 6,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "09.03.01.0076",
+   "receta": "JALEA MANZANA DESH"
+  },
+  {
+   "dia": 6,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.01.0090",
+   "receta": "CAZUELA VACUNO GANSO"
+  },
+  {
+   "dia": 6,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "10.08.01.0000",
+   "receta": "CHOCOLATADA"
+  },
+  {
+   "dia": 6,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.03.01.0007",
+   "receta": "AVENA"
+  },
+  {
+   "dia": 7,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.01.0029",
+   "receta": "ARROZ PERLA"
+  },
+  {
+   "dia": 7,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 7,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 7,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 7,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.02.01.0000",
+   "receta": "FRUTA - COMPOTA DE MANZANA"
+  },
+  {
+   "dia": 7,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.03.02.0007",
+   "receta": "ESTOFADO DE CERDO"
+  },
+  {
+   "dia": 7,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 7,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0007",
+   "receta": "HUEVO REVUELTO TOMATE"
+  },
+  {
+   "dia": 8,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.04.0001",
+   "receta": "GUISO POROTOS VERDES"
+  },
+  {
+   "dia": 8,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 8,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 8,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 8,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 8,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.09.00.0012",
+   "receta": "FILETILLO DE POLLO ASADO C&CH"
+  },
+  {
+   "dia": 8,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 8,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0003",
+   "receta": "HUEVO REVUELTO QUESO"
+  },
+  {
+   "dia": 9,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0037",
+   "receta": "PAPAS CON MOTE"
+  },
+  {
+   "dia": 9,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 9,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 9,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0004",
+   "receta": "ENS - CEBOLLA BLANCA"
+  },
+  {
+   "dia": 9,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 9,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.08.01.0004",
+   "receta": "LENTEJAS GUISADAS"
+  },
+  {
+   "dia": 9,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 9,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0002",
+   "receta": "FRUTA DURAZNO"
+  },
+  {
+   "dia": 10,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.02.0033",
+   "receta": "QUIFAROS"
+  },
+  {
+   "dia": 10,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 10,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0001",
+   "receta": "ENS - PEPINO"
+  },
+  {
+   "dia": 10,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 10,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.02.01.0001",
+   "receta": "FRUTA - COMPOTA DE PERA"
+  },
+  {
+   "dia": 10,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.03.0004",
+   "receta": "CROQUETAS DE JUREL"
+  },
+  {
+   "dia": 10,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 10,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0007",
+   "receta": "HUEVO REVUELTO TOMATE"
+  },
+  {
+   "dia": 11,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0004",
+   "receta": "PAPAS DORADAS"
+  },
+  {
+   "dia": 11,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 11,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 11,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 11,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 11,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.02.0030",
+   "receta": "CHARQUICAN CARNE PICADA"
+  },
+  {
+   "dia": 11,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0004",
+   "receta": "LECHE - VAINILLA 1L"
+  },
+  {
+   "dia": 11,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0001",
+   "receta": "FRUTA PLÁTANO"
+  },
+  {
+   "dia": 12,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0010",
+   "receta": "PURE DE PAPAS"
+  },
+  {
+   "dia": 12,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 12,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 12,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 12,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.02.01.0001",
+   "receta": "FRUTA - COMPOTA DE PERA"
+  },
+  {
+   "dia": 12,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.03.0002",
+   "receta": "CROQUETAS DE ATUN"
+  },
+  {
+   "dia": 12,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 12,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0002",
+   "receta": "FRUTA DURAZNO"
+  },
+  {
+   "dia": 13,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0051",
+   "receta": "PAPAS MAYO"
+  },
+  {
+   "dia": 13,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 13,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 13,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 13,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "09.02.02.0014",
+   "receta": "ELAB - TORTA PIÑA"
+  },
+  {
+   "dia": 13,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.02.0009",
+   "receta": "JULIANA VACUNO SALSA ITALIANA"
+  },
+  {
+   "dia": 13,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 13,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.05.01.0009",
+   "receta": "SAND ACOMP - TOMATE"
+  },
+  {
+   "dia": 14,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.05.0016",
+   "receta": "MOTE GUISADO"
+  },
+  {
+   "dia": 14,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 14,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 14,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 14,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "10.02.01.0003",
+   "receta": "YOGURT MORA"
+  },
+  {
+   "dia": 14,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.09.00.0080",
+   "receta": "CARNE PICADA AL POMODORO C&CH"
+  },
+  {
+   "dia": 14,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 14,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0001",
+   "receta": "HUEVO DURO"
+  },
+  {
+   "dia": 15,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.01.0019",
+   "receta": "ARROZ INTEGRAL"
+  },
+  {
+   "dia": 15,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 15,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 15,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 15,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 15,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.01.0011",
+   "receta": "PESCADO APANADO"
+  },
+  {
+   "dia": 15,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "10.08.01.0000",
+   "receta": "CHOCOLATADA"
+  },
+  {
+   "dia": 15,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0001",
+   "receta": "FRUTA PLÁTANO"
+  },
+  {
+   "dia": 16,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.05.0012",
+   "receta": "COUS COUS CON JAMON"
+  },
+  {
+   "dia": 16,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 16,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 16,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 16,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.02.01.0001",
+   "receta": "FRUTA - COMPOTA DE PERA"
+  },
+  {
+   "dia": 16,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.09.00.0010",
+   "receta": "FILETILLO DE POLLO AL JUGO C&CH"
+  },
+  {
+   "dia": 16,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 16,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0007",
+   "receta": "HUEVO REVUELTO TOMATE"
+  },
+  {
+   "dia": 17,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0010",
+   "receta": "PURE DE PAPAS"
+  },
+  {
+   "dia": 17,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 17,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 17,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0015",
+   "receta": "ENS - CHOCLO CONG"
+  },
+  {
+   "dia": 17,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 17,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.01.0009",
+   "receta": "MERLUZA FRITA"
+  },
+  {
+   "dia": 17,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 17,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.03.01.0008",
+   "receta": "GRANOLA"
+  },
+  {
+   "dia": 18,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0044",
+   "receta": "PAPAS PROVENZAL"
+  },
+  {
+   "dia": 18,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 18,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 18,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 18,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "09.01.01.0151",
+   "receta": "SEMOLA CON LECHE SSA CARAMELO"
+  },
+  {
+   "dia": 18,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.01.0150",
+   "receta": "VACUNO CHURRASCO AL AJILLO (FONDO)"
+  },
+  {
+   "dia": 18,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 18,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 19,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.01.0011",
+   "receta": "ARROZ ARABE"
+  },
+  {
+   "dia": 19,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 19,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 19,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 19,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.02.01.0001",
+   "receta": "FRUTA - COMPOTA DE PERA"
+  },
+  {
+   "dia": 19,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.06.01.0025",
+   "receta": "CHAPSUI MIXTO"
+  },
+  {
+   "dia": 19,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0004",
+   "receta": "LECHE - VAINILLA 1L"
+  },
+  {
+   "dia": 19,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0002",
+   "receta": "FRUTA DURAZNO"
+  },
+  {
+   "dia": 20,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0051",
+   "receta": "PAPAS MAYO"
+  },
+  {
+   "dia": 20,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 20,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 20,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 20,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 20,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.02.03.0027",
+   "receta": "HUEVO FRITO"
+  },
+  {
+   "dia": 20,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 20,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0007",
+   "receta": "HUEVO REVUELTO TOMATE"
+  },
+  {
+   "dia": 21,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0055",
+   "receta": "PAPAS ASADAS AL MERKEN"
+  },
+  {
+   "dia": 21,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 21,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 21,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 21,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0001",
+   "receta": "FRUTA PLÁTANO"
+  },
+  {
+   "dia": 21,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.03.0003",
+   "receta": "BUDIN DE ATUN"
+  },
+  {
+   "dia": 21,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0004",
+   "receta": "LECHE - VAINILLA 1L"
+  },
+  {
+   "dia": 21,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0001",
+   "receta": "FRUTA PLÁTANO"
+  },
+  {
+   "dia": 22,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.02.0033",
+   "receta": "QUIFAROS"
+  },
+  {
+   "dia": 22,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 22,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 22,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 22,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "10.02.01.0003",
+   "receta": "YOGURT MORA"
+  },
+  {
+   "dia": 22,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.03.01.0067",
+   "receta": "PULPA CERDO SALSA ORIENTAL"
+  },
+  {
+   "dia": 22,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 22,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0007",
+   "receta": "HUEVO REVUELTO TOMATE"
+  },
+  {
+   "dia": 23,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0049",
+   "receta": "PAPAS A LA MANTEQUILLA"
+  },
+  {
+   "dia": 23,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 23,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 23,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 23,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 23,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.02.02.0063",
+   "receta": "FILETILLO DE AVE ACEITUNA PIMENTON"
+  },
+  {
+   "dia": 23,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 23,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0000",
+   "receta": "HUEVO REVUELTO"
+  },
+  {
+   "dia": 24,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0050",
+   "receta": "PAPAS CHAUCHAS COLBUN"
+  },
+  {
+   "dia": 24,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 24,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0001",
+   "receta": "ENS - MIX REPOLLO"
+  },
+  {
+   "dia": 24,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 24,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 24,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.09.00.0010",
+   "receta": "FILETILLO DE POLLO AL JUGO C&CH"
+  },
+  {
+   "dia": 24,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "10.08.01.0000",
+   "receta": "CHOCOLATADA"
+  },
+  {
+   "dia": 24,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 25,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.04.0050",
+   "receta": "BUDIN POROTOS VERDES"
+  },
+  {
+   "dia": 25,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 25,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 25,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 25,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.02.01.0001",
+   "receta": "FRUTA - COMPOTA DE PERA"
+  },
+  {
+   "dia": 25,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.02.03.0027",
+   "receta": "HUEVO FRITO"
+  },
+  {
+   "dia": 25,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 25,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.17.00.0004",
+   "receta": "SAND LIGHT - PAVO"
+  },
+  {
+   "dia": 26,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.02.0030",
+   "receta": "SPAGHETTI"
+  },
+  {
+   "dia": 26,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 26,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0003",
+   "receta": "ENS - APIO"
+  },
+  {
+   "dia": 26,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 26,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "09.01.01.0128",
+   "receta": "FLAN C/L VAINILLA DESH"
+  },
+  {
+   "dia": 26,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.03.02.0040",
+   "receta": "DADOS DE CERDO A LA MOSTAZA"
+  },
+  {
+   "dia": 26,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 26,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0003",
+   "receta": "HUEVO REVUELTO QUESO"
+  },
+  {
+   "dia": 27,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0034",
+   "receta": "PAPAS ASADAS"
+  },
+  {
+   "dia": 27,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 27,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0003",
+   "receta": "ENS - APIO"
+  },
+  {
+   "dia": 27,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 27,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "09.01.01.0014",
+   "receta": "BAVAROIS BERRIES DESH"
+  },
+  {
+   "dia": 27,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.01.0090",
+   "receta": "CAZUELA VACUNO GANSO"
+  },
+  {
+   "dia": 27,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 27,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0002",
+   "receta": "FRUTA DURAZNO"
+  },
+  {
+   "dia": 28,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0026",
+   "receta": "PAPAS FRITAS PREELABORADAS"
+  },
+  {
+   "dia": 28,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 28,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0001",
+   "receta": "ENS - PEPINO"
+  },
+  {
+   "dia": 28,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0010",
+   "receta": "ENS - ZANAHORIA"
+  },
+  {
+   "dia": 28,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 28,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.02.0002",
+   "receta": "GOULASH VACUNO"
+  },
+  {
+   "dia": 28,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 28,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.05.01.0009",
+   "receta": "SAND ACOMP - TOMATE"
+  },
+  {
+   "dia": 29,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.05.0001",
+   "receta": "QUINOA PRIMAVERA"
+  },
+  {
+   "dia": 29,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 29,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.02.01.0001",
+   "receta": "ENS - MIX REPOLLO"
+  },
+  {
+   "dia": 29,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 29,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 29,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.03.0004",
+   "receta": "CROQUETAS DE JUREL"
+  },
+  {
+   "dia": 29,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 29,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0007",
+   "receta": "HUEVO REVUELTO TOMATE"
+  },
+  {
+   "dia": 30,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.02.0033",
+   "receta": "QUIFAROS"
+  },
+  {
+   "dia": 30,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 30,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 30,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 30,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0003",
+   "receta": "FRUTA MANZANA ROJA"
+  },
+  {
+   "dia": 30,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.02.01.0139",
+   "receta": "CAZUELA DE POLLO PECHUGA"
+  },
+  {
+   "dia": 30,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 30,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0003",
+   "receta": "HUEVO REVUELTO QUESO"
+  },
+  {
+   "dia": 31,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0051",
+   "receta": "PAPAS MAYO"
+  },
+  {
+   "dia": 31,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 31,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0003",
+   "receta": "ENS - APIO"
+  },
+  {
+   "dia": 31,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 31,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0008",
+   "receta": "MIX FRUTA FRESCA"
+  },
+  {
+   "dia": 31,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.07.01.0009",
+   "receta": "TORTILLA ESPAÑOLA"
+  },
+  {
+   "dia": 31,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0003",
+   "receta": "LECHE - CHOCOLATE 1L"
+  },
+  {
+   "dia": 31,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0007",
+   "receta": "HUEVO REVUELTO TOMATE"
+  },
+  {
+   "dia": 32,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0018",
+   "receta": "PAPAS AL OREGANO"
+  },
+  {
+   "dia": 32,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 32,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 32,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.02.01.0002",
+   "receta": "ENS - MIX LECHUGA"
+  },
+  {
+   "dia": 32,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "09.03.01.0076",
+   "receta": "JALEA MANZANA DESH"
+  },
+  {
+   "dia": 32,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.01.0090",
+   "receta": "CAZUELA VACUNO GANSO"
+  },
+  {
+   "dia": 32,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0004",
+   "receta": "LECHE - VAINILLA 1L"
+  },
+  {
+   "dia": 32,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0001",
+   "receta": "FRUTA PLÁTANO"
+  },
+  {
+   "dia": 33,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0010",
+   "receta": "PURE DE PAPAS"
+  },
+  {
+   "dia": 33,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 33,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0003",
+   "receta": "ENS - APIO"
+  },
+  {
+   "dia": 33,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 33,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "11.01.01.0005",
+   "receta": "FRUTA PERA"
+  },
+  {
+   "dia": 33,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.04.03.0002",
+   "receta": "CROQUETAS DE ATUN"
+  },
+  {
+   "dia": 33,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "14.03.01.0001",
+   "receta": "LECHE - FRUTILLA 200CC"
+  },
+  {
+   "dia": 33,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "10.06.01.0001",
+   "receta": "HUEVO DURO"
+  },
+  {
+   "dia": 34,
+   "tiempo": "almuerzo",
+   "componente": "acompanamiento",
+   "opcion": 1,
+   "codigo": "02.01.03.0043",
+   "receta": "PURE DE PAPAS CON TOQUES DE MERKEN"
+  },
+  {
+   "dia": 34,
+   "tiempo": "almuerzo",
+   "componente": "bebestible",
+   "opcion": 1,
+   "codigo": "14.06.00.0001",
+   "receta": "MIX AGUA 500 cc"
+  },
+  {
+   "dia": 34,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 1,
+   "codigo": "08.01.01.0003",
+   "receta": "ENS - APIO"
+  },
+  {
+   "dia": 34,
+   "tiempo": "almuerzo",
+   "componente": "entrada",
+   "opcion": 2,
+   "codigo": "08.01.01.0000",
+   "receta": "ENS - TOMATE"
+  },
+  {
+   "dia": 34,
+   "tiempo": "almuerzo",
+   "componente": "postre",
+   "opcion": 1,
+   "codigo": "09.02.02.0014",
+   "receta": "ELAB - TORTA PIÑA"
+  },
+  {
+   "dia": 34,
+   "tiempo": "almuerzo",
+   "componente": "principal",
+   "opcion": 1,
+   "codigo": "01.01.02.0009",
+   "receta": "JULIANA VACUNO SALSA ITALIANA"
+  },
+  {
+   "dia": 34,
+   "tiempo": "desayuno",
+   "componente": "porcion_liquida",
+   "opcion": 1,
+   "codigo": "10.08.01.0000",
+   "receta": "CHOCOLATADA"
+  },
+  {
+   "dia": 34,
+   "tiempo": "desayuno",
+   "componente": "porcion_solida",
+   "opcion": 1,
+   "codigo": "11.01.01.0001",
+   "receta": "FRUTA PLÁTANO"
+  }
+ ],
+ "reglas": [
+  {
+   "categoria": "Jugo de limón (como aderezo)",
+   "limite": "max",
+   "veces": 20,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Aceite",
+   "limite": "max",
+   "veces": 20,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Sal",
+   "limite": "max",
+   "veces": 20,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Verduras de hojas",
+   "limite": "min",
+   "veces": 3,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Pescado filete congelado",
+   "limite": "min",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Puré de fruta",
+   "limite": "min",
+   "veces": 7,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Pescado preelaborado",
+   "limite": "min",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Atún",
+   "limite": "min",
+   "veces": 2,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Mariscos o algas",
+   "limite": "max",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Verduras en general",
+   "limite": "max",
+   "veces": 13,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Arroz blanco o integral",
+   "limite": "max",
+   "veces": 4,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Tomate",
+   "limite": "min",
+   "veces": 4,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Carne de ave",
+   "limite": "min",
+   "veces": 3,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Carne de cerdo",
+   "limite": "min",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Papas natural o preelaboradas",
+   "limite": "min",
+   "veces": 2,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Papas en escama",
+   "limite": "max",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Verduras en tortilla, budín o apanado",
+   "limite": "max",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Verduras asadas",
+   "limite": "max",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Postre de leche",
+   "limite": "max",
+   "veces": 2,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Yogurt",
+   "limite": "min",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Leguminosas",
+   "limite": "max",
+   "veces": 5,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Pasta blanca o integral",
+   "limite": "max",
+   "veces": 2,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Pescado trozo, lomo o pulpa",
+   "limite": "min",
+   "veces": 1,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Fruta natural",
+   "limite": "min",
+   "veces": 10,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Verduras en guiso",
+   "limite": "max",
+   "veces": 2,
+   "periodo": "mes"
+  },
+  {
+   "categoria": "Carne de vacuno",
+   "limite": "min",
+   "veces": 1,
+   "periodo": "mes"
+  }
+ ],
+ "uniones": [
+  {
+   "producto": "1.01.01.015.00",
+   "alimento": "VACUNO POLLO GANSO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.055.00",
+   "alimento": "CILANTRO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.180.00",
+   "alimento": "ZAPALLO CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.05.005.00",
+   "alimento": "PAPA CRUDA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.05.013.00",
+   "alimento": "CEBOLLA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.05.014.00",
+   "alimento": "ZANAHORIA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.06.015.00",
+   "alimento": "CHOCLO CONGELADO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.06.040.00",
+   "alimento": "POROTOS VERDES",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.01.020.00",
+   "alimento": "ACEITE (SOJA, GIRASOL)",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.02.005.00",
+   "alimento": "ARROZ BLANCO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.12.000.00",
+   "alimento": "AJI DE COLOR",
+   "fuente": "GOURMET"
+  },
+  {
+   "producto": "1.05.12.005.00",
+   "alimento": "AJO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.14.005.00",
+   "alimento": "CALDO CONCENTRADO DE CARNE",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.14.035.00",
+   "alimento": "SAL DE MESA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.08.005.00",
+   "alimento": "MAICENA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.14.015.00",
+   "alimento": "CONCENTRADO DE TOMATES",
+   "fuente": "MACRO FOOD"
+  },
+  {
+   "producto": "1.03.04.140.00",
+   "alimento": "PEREJIL",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.165.00",
+   "alimento": "TOMATE",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.07.030.00",
+   "alimento": "PURE DE PAPAS CON LECHE",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.02.04.000.00",
+   "alimento": "QUESO CHANCO MANTECOSO O GAUDA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.05.011.07",
+   "alimento": "ESPINACA CRUDA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.08.015.00",
+   "alimento": "HARINA TRIGO CANDEAL",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.12.085.00",
+   "alimento": "OREGANO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.01.02.015.00",
+   "alimento": "POLLO PECHUGA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.02.01.000.00",
+   "alimento": "HUEVO ENTERO",
+   "fuente": "TCA - 2018",
+   "gramos_unidad": 50
+  },
+  {
+   "producto": "1.02.07.000.00",
+   "alimento": "CREMA DE LECHE UHT",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.04.02.015.00",
+   "alimento": "PAN MARRAQUETA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.12.025.00",
+   "alimento": "COMINO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.14.000.00",
+   "alimento": "BASE APANAR",
+   "fuente": "GOURMET"
+  },
+  {
+   "producto": "1.01.04.020.00",
+   "alimento": "ATUN CLARO LOMITOS EN AGUA (NETO 178 G)",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.06.005.00",
+   "alimento": "BROCOLI",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.07.00.011.00",
+   "alimento": "TRUTO DE POLLO",
+   "fuente": "SUPER POLLO"
+  },
+  {
+   "producto": "1.05.04.062.00",
+   "alimento": "FIDEOS CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.01.05.120.00",
+   "alimento": "JAMON",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.05.011.04",
+   "alimento": "LECHUGA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.06.01.010.00",
+   "no_alimento": true
+  },
+  {
+   "producto": "1.03.01.050.00",
+   "alimento": "PLATANO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.01.015.00",
+   "alimento": "MANZANA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.01.040.00",
+   "alimento": "PERA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.01.035.00",
+   "alimento": "NARANJA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.01.01.005.00",
+   "alimento": "VACUNO POSTA ROSADA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.145.00",
+   "alimento": "PIMENTON ROJO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.12.065.00",
+   "alimento": "PIMIENTA NEGRA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.000.00",
+   "alimento": "ACELGA CRUDA",
+   "fuente": "USDA"
+  },
+  {
+   "producto": "1.03.06.045.00",
+   "alimento": "PRIMAVERA DE VERDURAS CONGELADA",
+   "fuente": "MINUTO VERDE"
+  },
+  {
+   "producto": "1.05.12.010.00",
+   "alimento": "ALIÑO COMPLETO",
+   "fuente": "GOURMET"
+  },
+  {
+   "producto": "1.01.01.010.00",
+   "alimento": "VACUNO POSTA ROSADA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.02.05.146.00",
+   "alimento": "MARGARINA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.02.10.000.00",
+   "alimento": "LECHE EN POLVO 26% -MG",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.04.185.00",
+   "alimento": "ZAPALLO ITALIANO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.04.050.00",
+   "alimento": "FIDEOS CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.12.080.00",
+   "alimento": "LAUREL",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.20.055.00",
+   "alimento": "AZUCAR",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.14.010.00",
+   "alimento": "CALDO CONCENTRADO DE GALLINA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.150.00",
+   "alimento": "PIMENTON VERDE",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.19.000.00",
+   "alimento": "ACEITUNAS",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.02.07.010.00",
+   "alimento": "LECHE EVAPORADA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.035.00",
+   "alimento": "CEBOLLA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.11.010.00",
+   "no_alimento": true
+  },
+  {
+   "producto": "1.01.03.025.00",
+   "alimento": "CERDO PULPA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.045.00",
+   "alimento": "CEBOLLIN",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.15.005.00",
+   "alimento": "SALSA DE SOJA",
+   "fuente": "FATSECRET"
+  },
+  {
+   "producto": "1.05.23.005.00",
+   "alimento": "CHAMPIÑONES ENLATADOS",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.06.000.00",
+   "alimento": "ARVEJA CRUDA",
+   "fuente": "USDA"
+  },
+  {
+   "producto": "1.05.13.025.00",
+   "alimento": "MOSTAZA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.01.04.005.00",
+   "alimento": "MERLUZA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.13.005.00",
+   "alimento": "JUGO DE LIMON",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.02.07.025.00",
+   "alimento": "QUESO PARMESANO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.01.04.025.00",
+   "alimento": "JUREL NATURAL EN CONSERVA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.14.040.00",
+   "alimento": "BASE APANAR",
+   "fuente": "GOURMET"
+  },
+  {
+   "producto": "1.03.06.020.00",
+   "alimento": "COLIFLOR",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.01.05.010.00",
+   "alimento": "CHORIZO",
+   "fuente": "LA ESPAÑOLA"
+  },
+  {
+   "producto": "1.03.06.010.00",
+   "alimento": "CHOCLO CONGELADO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.06.030.00",
+   "alimento": "POROTO GRANADO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.03.000.00",
+   "alimento": "LENTEJA (6MM)",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.07.00.009.00",
+   "alimento": "TRUTO DE POLLO",
+   "fuente": "SUPER POLLO"
+  },
+  {
+   "producto": "1.07.00.071.00",
+   "alimento": "VACUNO POSTA ROSADA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.04.000.00",
+   "alimento": "FIDEOS CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.02.010.00",
+   "alimento": "ARROZ INTEGRAL CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.010.00",
+   "alimento": "AJO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.04.058.00",
+   "alimento": "FIDEOS CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.04.057.00",
+   "alimento": "FIDEOS CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.06.065.00",
+   "alimento": "PAPAS FRITASCOMERCIALES",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.07.015.00",
+   "alimento": "MOTE TRIGO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.13.041.00",
+   "alimento": "AJI DE COLOR",
+   "fuente": "GOURMET"
+  },
+  {
+   "producto": "1.02.05.000.00",
+   "alimento": "MANTEQUILLA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.06.035.00",
+   "alimento": "POROTOS VERDES",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.07.000.00",
+   "alimento": "QUINOA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.07.005.00",
+   "alimento": "CUSCUS COCIDO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.04.135.00",
+   "alimento": "PEPINO ENSALADA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.05.011.02",
+   "alimento": "APIO CRUDO",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.03.04.155.00",
+   "alimento": "REPOLLO MORADO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.04.160.00",
+   "alimento": "REPOLLO VERDE",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.05.011.03",
+   "alimento": "LECHUGA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.18.015.00",
+   "alimento": "BAVAROIS",
+   "fuente": "MACRO FOOD"
+  },
+  {
+   "producto": "1.05.18.200.00",
+   "alimento": "FLAN DE VAINILLA (POLVO)",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.11.060.00",
+   "alimento": "SALSA DE CARAMELO",
+   "fuente": "FATSECRET"
+  },
+  {
+   "producto": "1.05.18.125.00",
+   "alimento": "SEMOLA CON LECHE",
+   "fuente": "MACRO FOOD"
+  },
+  {
+   "producto": "1.02.07.015.00",
+   "alimento": "MANJAR",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.20.040.00",
+   "alimento": "AZUCAR",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.23.030.00",
+   "alimento": "PIÑA ENLATADA",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.05.18.220.00",
+   "alimento": "JALEA (POLVO INSTANTANEO)",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.02.05.050.00",
+   "alimento": "YOGURT BATIDO PLATANO",
+   "fuente": "TCQA$1997",
+   "gramos_unidad": 125
+  },
+  {
+   "producto": "1.02.05.045.00",
+   "alimento": "YOGURT AMERICANO MORA",
+   "fuente": "TCQA$1997",
+   "gramos_unidad": 125
+  },
+  {
+   "producto": "1.05.07.020.00",
+   "alimento": "AVENA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.07.031.00",
+   "alimento": "AVENA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.11.020.00",
+   "alimento": "NESQUIK CHOCOLATE",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.01.02.035.00",
+   "alimento": "PECHUGA DE PAVO COCIDA",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.03.01.000.00",
+   "alimento": "DURAZNO",
+   "fuente": "TCA - 2018"
+  },
+  {
+   "producto": "1.05.12.015.00",
+   "alimento": "CANELA ENTERA",
+   "fuente": "GOURMET"
+  },
+  {
+   "producto": "1.02.02.025.00",
+   "alimento": "LECHE SABOR FRUTILLA UHT",
+   "fuente": "TCQA$1997",
+   "gramos_unidad": 200
+  },
+  {
+   "producto": "1.02.03.020.00",
+   "alimento": "LECHE CON CHOCOLATE UHT",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.02.03.030.00",
+   "alimento": "LECHE CON CHOCOLATE UHT",
+   "fuente": "TCQA$1997"
+  },
+  {
+   "producto": "1.06.01.015.00",
+   "no_alimento": true
+  },
+  {
+   "producto": "1.06.01.020.00",
+   "no_alimento": true
+  }
+ ]
+}

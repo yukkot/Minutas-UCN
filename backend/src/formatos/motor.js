@@ -119,6 +119,9 @@ export function leerFormato(buffer, def) {
   matriz.slice(def.filas.datos - 1).forEach((celdas, i) => {
     const numFila = def.filas.datos + i;
     if (celdas.every((c) => texto(c) === '')) return; // fila vacía: se salta sin aviso
+    // Fila que solo tiene la clave (ej. un código numerado sin datos): también se salta sin aviso
+    const nClave = def.columnas.find((c) => c.clave === def.claveUnica)?.n;
+    if (nClave && celdas.every((c, k) => k === nClave - 1 || texto(c) === '')) return;
 
     const registro = {};
     const faltantes = [];

@@ -18,7 +18,7 @@ export default function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <span className="brand">Minutas</span>
+          <span className="brand">Planificador de Minutas</span>
           <nav aria-label="Secciones">
             {SECCIONES.map((s) => (
               <NavLink key={s.ruta} to={s.ruta}>{s.nombre}</NavLink>

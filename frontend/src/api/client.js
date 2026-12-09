@@ -89,6 +89,14 @@ export const api = {
     /** reglas: [{ categoria_id, veces, limite, periodo }] */
     guardarReglas: (id, reglas) => request(`/menus/${id}/reglas`, { method: 'PUT', body: { reglas } }),
   },
+  fase3: {
+    /** Lista liviana de alimentos de la tabla de composición: [{ id, codigo, nombre, fuente }] */
+    alimentos: () => request('/fase3/alimentos'),
+    /** Ingredientes de las recetas con su alimento y gramos: { receta_id: [linea] } */
+    detalle: (ids) => request('/fase3/recetas', { params: { ids: ids.join(',') } }),
+    /** Une un producto con un alimento y/o guarda el peso de una unidad */
+    unir: (datos) => request('/fase3/productos', { method: 'PUT', body: datos }),
+  },
   categorias: {
     listar: () => request('/categorias'),
     /** -> { categorias: { receta_id: [id] }, corregidas, evitar: { receta_id: [palabra] } } */

@@ -9,7 +9,9 @@ const vacio = (v) => v === undefined || v === null || v === '';
 function validar(datos) {
   const nombre = String(datos.nombre ?? '').trim();
   if (!nombre) throw new HttpError(400, 'El nombre es obligatorio');
-  if (!TODOS_COMPONENTES.includes(datos.componente)) throw new HttpError(400, 'Componente inválido');
+  const componentes = Array.isArray(datos.componentes) ? [...new Set(datos.componentes)] : [];
+  if (!componentes.length) throw new HttpError(400, 'Elige al menos un componente');
+  if (!componentes.every((c) => TODOS_COMPONENTES.includes(c))) throw new HttpError(400, 'Componente inválido');
   if (!['nombre', 'ingredientes', 'ambos'].includes(datos.buscar_en ?? 'nombre')) throw new HttpError(400, 'Dónde buscar es inválido');
   const veces = vacio(datos.veces) ? null : Number(datos.veces);
   if (veces !== null && !(Number.isInteger(veces) && veces >= 0)) throw new HttpError(400, 'Las veces deben ser un entero desde 0');
@@ -17,7 +19,7 @@ function validar(datos) {
   if (limite !== null && !['min', 'max'].includes(limite)) throw new HttpError(400, 'El límite debe ser mín o máx');
   const periodo = datos.periodo ?? 'mes';
   if (!['semana', 'mes'].includes(periodo)) throw new HttpError(400, 'El período debe ser semana o mes');
-  return [nombre, datos.componente, listaPalabras(datos.palabras), listaPalabras(datos.excluir),
+  return [nombre, componentes, listaPalabras(datos.palabras), listaPalabras(datos.excluir),
     datos.buscar_en ?? 'nombre', veces, limite, periodo];
 }
 
@@ -28,7 +30,7 @@ export async function listar() {
 
 export async function crear(datos) {
   const { rows: [c] } = await query(
-    `INSERT INTO categorias (nombre, componente, palabras, excluir, buscar_en, veces, limite, periodo, orden)
+    `INSERT INTO categorias (nombre, componentes, palabras, excluir, buscar_en, veces, limite, periodo, orden)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, (SELECT COALESCE(MAX(orden), 0) + 1 FROM categorias)) RETURNING *`,
     validar(datos),
   );
@@ -37,7 +39,7 @@ export async function crear(datos) {
 
 export async function actualizar(id, datos) {
   const { rows: [c] } = await query(
-    `UPDATE categorias SET nombre = $2, componente = $3, palabras = $4, excluir = $5, buscar_en = $6,
+    `UPDATE categorias SET nombre = $2, componentes = $3, palabras = $4, excluir = $5, buscar_en = $6,
        veces = $7, limite = $8, periodo = $9 WHERE id = $1 RETURNING *`,
     [id, ...validar(datos)],
   );
@@ -81,8 +83,11 @@ export async function asignaciones({ evitar } = {}) {
   for (const i of ingredientes) {
     textoIngredientes.set(i.receta_id, `${textoIngredientes.get(i.receta_id) ?? ''} | ${normalizar(i.producto_nombre)}`);
   }
+  // "PAN+PALTA" = el texto debe tener las dos palabras
+  const grupo = (palabra) => palabra.split('+').filter(Boolean).map(patronPalabra);
+  const calza = (grupos, texto) => grupos.some((g) => g.length && g.every((p) => p.test(texto)));
   const reglas = categorias.map((c) => ({
-    id: c.id, buscar_en: c.buscar_en, palabras: c.palabras.map(patronPalabra), excluir: c.excluir.map(patronPalabra),
+    id: c.id, buscar_en: c.buscar_en, palabras: c.palabras.map(grupo), excluir: c.excluir.map(grupo),
   }));
   const palabrasEvitar = listaPalabras(evitar).map((p) => ({ palabra: p, patron: patronPalabra(p) }));
 
@@ -93,7 +98,7 @@ export async function asignaciones({ evitar } = {}) {
     const ids = [];
     for (const c of reglas) {
       const texto = c.buscar_en === 'nombre' ? nombre : c.buscar_en === 'ingredientes' ? ingr : `${nombre} | ${ingr}`;
-      if (c.palabras.some((p) => p.test(texto)) && !c.excluir.some((p) => p.test(texto))) ids.push(c.id);
+      if (calza(c.palabras, texto) && !calza(c.excluir, texto)) ids.push(c.id);
     }
     if (ids.length) resultado.categorias[r.id] = ids;
     const encontradas = palabrasEvitar.filter((e) => e.patron.test(`${nombre} | ${ingr}`)).map((e) => e.palabra);

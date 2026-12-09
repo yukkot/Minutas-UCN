@@ -4,11 +4,11 @@ import ErroresFormulario from './ErroresFormulario.jsx';
 
 const aTexto = (v) => (v === null || v === undefined ? '' : String(v));
 
-/** Crear o editar una categoría: nombre, componente, palabras clave y valores sugeridos para las reglas. */
+/** Crear o editar una categoría: nombre, componentes donde cuenta, palabras clave y valores sugeridos para las reglas. */
 export default function FormCategoria({ categoria, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState(() => ({
     nombre: categoria?.nombre ?? '',
-    componente: categoria?.componente ?? 'principal',
+    componentes: categoria?.componentes ?? ['principal'],
     palabras: (categoria?.palabras ?? []).join(', '),
     excluir: (categoria?.excluir ?? []).join(', '),
     buscar_en: categoria?.buscar_en ?? 'nombre',
@@ -19,6 +19,9 @@ export default function FormCategoria({ categoria, onGuardar, onCancelar }) {
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const cambiar = (campo) => (e) => setDatos((d) => ({ ...d, [campo]: e.target.value }));
+  const alternarComponente = (id) => setDatos((d) => ({
+    ...d, componentes: d.componentes.includes(id) ? d.componentes.filter((x) => x !== id) : [...d.componentes, id],
+  }));
 
   async function guardar(e) {
     e.preventDefault();
@@ -40,11 +43,6 @@ export default function FormCategoria({ categoria, onGuardar, onCancelar }) {
         <label className="campo campo-ancho"><span>Nombre {obligatorio}</span>
           <input type="text" value={datos.nombre} onChange={cambiar('nombre')} required maxLength={120} />
         </label>
-        <label className="campo"><span>Componente {obligatorio}</span>
-          <select value={datos.componente} onChange={cambiar('componente')}>
-            {Object.entries(COMPONENTES).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
-          </select>
-        </label>
         <label className="campo"><span>Buscar en</span>
           <select value={datos.buscar_en} onChange={cambiar('buscar_en')}>
             <option value="nombre">Nombre de la receta</option>
@@ -53,11 +51,21 @@ export default function FormCategoria({ categoria, onGuardar, onCancelar }) {
           </select>
         </label>
         <label className="campo campo-ancho"><span>Palabras clave (separadas por coma)</span>
-          <input type="text" value={datos.palabras} onChange={cambiar('palabras')} placeholder="Ej: poroto, lenteja, garbanzo" />
+          <input type="text" value={datos.palabras} onChange={cambiar('palabras')} placeholder="Ej: poroto, lenteja · PAN+PALTA = deben estar las dos" />
         </label>
         <label className="campo campo-ancho"><span>Excluir si contiene</span>
           <input type="text" value={datos.excluir} onChange={cambiar('excluir')} placeholder="Ej: poroto verde" />
         </label>
+      </div>
+
+      <h3>Cuenta en {obligatorio}</h3>
+      <div className="row">
+        {Object.entries(COMPONENTES).map(([id, nombre]) => (
+          <label key={id} className="opcion">
+            <input type="checkbox" checked={datos.componentes.includes(id)} onChange={() => alternarComponente(id)} />
+            {nombre}
+          </label>
+        ))}
       </div>
 
       <h3>Valor sugerido para las reglas</h3>
